@@ -1,24 +1,1715 @@
 <!doctype html>
 <html lang="vi">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Đố Vui Kinh Thánh - Ban Thiếu Niên</title>
-    <meta name="description" content="Ứng dụng trình chiếu đố vui Kinh Thánh vui nhộn cho Ban Thiếu Niên Tin Lành." />
-    <meta property="og:title" content="Đố Vui Kinh Thánh - Ban Thiếu Niên" />
-    <meta property="og:description" content="Ứng dụng trình chiếu đố vui Kinh Thánh vui nhộn cho Ban Thiếu Niên Tin Lành." />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đố Vui Kinh Thánh - Ban Thiếu Niên</title>
+  <meta name="description" content="Trò chơi Đố Vui Kinh Thánh trình chiếu offline cho Ban Thiếu Niên Tin Lành." />
+  <style>
+    :root {
+      --font-sans: "Segoe UI", "SF Pro Rounded", "Arial Rounded MT Bold", "Helvetica Neue", Arial, sans-serif;
+      --font-display: "Arial Rounded MT Bold", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --ink: #1e293b;
+      --sky-bg: #f0f9ff;
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --border: 3px solid #1e293b;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      font-family: var(--font-sans); color: var(--ink); background: var(--sky-bg);
+      overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .font-display { font-family: var(--font-display); margin: 0; }
+    p { margin: 0; }
+    button, input, textarea, select { font-family: inherit; }
+    .hidden { display: none !important; }
 
+    /* Cartoon Backdrop */
+    .backdrop, .backdrop-scoped {
+      inset: 0; pointer-events: none; overflow: hidden;
+      background: linear-gradient(180deg, #bae6fd 0%, #f0f9ff 52%, #fffbeb 100%);
+    }
+    .backdrop { position: fixed; z-index: -1; }
+    .backdrop-scoped { position: absolute; z-index: 0; }
+    .sun-glow {
+      position: absolute; top: -90px; right: -90px; width: 320px; height: 320px; border-radius: 999px;
+      background: radial-gradient(circle, rgba(253, 224, 71, 0.55) 0%, rgba(253, 224, 71, 0) 70%);
+    }
+    .sky-glow {
+      position: absolute; top: 25%; left: -90px; width: 280px; height: 280px; border-radius: 999px;
+      background: radial-gradient(circle, rgba(125, 211, 252, 0.45) 0%, rgba(125, 211, 252, 0) 70%);
+    }
+    .svg-rainbow { position: absolute; top: -48px; right: 6%; width: min(440px, 45vw); opacity: 0.35; }
+    .svg-cloud-1 { position: absolute; top: 56px; left: 5%; width: 165px; color: rgba(255,255,255,0.85); animation: float-slow 5s ease-in-out infinite; }
+    .svg-cloud-2 { position: absolute; top: 110px; right: 26%; width: 115px; color: rgba(255,255,255,0.75); animation: float-slow 5s ease-in-out 1.2s infinite; }
+    .svg-star-1 { position: absolute; top: 22%; left: 18%; width: 30px; color: rgba(251,191,36,0.55); }
+    .svg-star-2 { position: absolute; top: 16%; right: 14%; width: 26px; color: rgba(251,191,36,0.5); }
+    .svg-dove { position: absolute; top: 38%; right: 6%; width: 64px; color: rgba(56,189,248,0.35); animation: float-slow 5s ease-in-out 0.7s infinite; }
+    .svg-scroll { position: absolute; bottom: 80px; left: 4%; width: 64px; color: rgba(245,158,11,0.25); }
+    .svg-ark { position: absolute; bottom: 56px; right: 8%; width: 96px; color: rgba(180,83,9,0.18); }
+    .svg-hills { position: absolute; bottom: 0; left: 0; width: 100%; height: 110px; color: rgba(167,243,208,0.55); }
+
+    /* Shared Cartoon Card & Buttons */
+    .cartoon-card { border: var(--border); box-shadow: 0 6px 0 #1e293b; background: var(--card-bg); }
+    .cartoon-btn {
+      border: var(--border); box-shadow: 0 5px 0 #1e293b; cursor: pointer;
+      transition: transform 0.14s cubic-bezier(0.16,1,0.3,1), box-shadow 0.14s cubic-bezier(0.16,1,0.3,1), filter 0.14s ease;
+    }
+    .cartoon-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 7px 0 #1e293b; }
+    .cartoon-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #1e293b; }
+    .cartoon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    @keyframes float-slow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @keyframes slide-up-fade { 0% { opacity: 0; transform: translateY(18px) scale(0.97); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes pop-zoom { 0% { opacity: 0; transform: scale(0.8); } 70% { opacity: 1; transform: scale(1.025); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes card-flip-in { 0% { opacity: 0; transform: perspective(900px) rotateX(-14deg) scale(0.95); } 100% { opacity: 1; transform: perspective(900px) rotateX(0deg) scale(1); } }
+    .anim-pop { animation: pop-zoom 0.32s cubic-bezier(0.16,1,0.3,1) both; }
+    .anim-slide { animation: slide-up-fade 0.3s cubic-bezier(0.16,1,0.3,1) both; }
+    .anim-flip { animation: card-flip-in 0.38s cubic-bezier(0.16,1,0.3,1) both; }
+    @media (prefers-reduced-motion: reduce) {
+      .svg-cloud-1, .svg-cloud-2, .svg-dove, .anim-pop, .anim-slide, .anim-flip { animation: none !important; }
+      .cartoon-btn { transition: none !important; }
+    }
+
+    #app { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Operator Header */
+    .iframe-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
+      border-bottom: 2px solid #fbbf24; background: #fef3c7; padding: 6px 16px;
+      font-size: 13px; font-weight: 800; color: #451a03;
+    }
+    .iframe-banner a {
+      display: inline-flex; align-items: center; gap: 4px; border-radius: 8px;
+      border: 1.5px solid #92400e; background: #fff; padding: 2px 10px;
+      color: #78350f; font-weight: 900; text-decoration: none;
+    }
+    .op-header { position: relative; z-index: 30; width: 100%; }
+    .op-header-inner {
+      max-width: 1280px; margin: 0 auto; padding: 12px 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .header-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .brand-btn {
+      cursor: pointer; border-radius: 16px; border: 2.5px solid #1e293b; background: #fff;
+      padding: 6px 16px; font-family: var(--font-display); font-size: 18px; font-weight: 800;
+      color: #0369a1; box-shadow: 0 2px 0 #1e293b; white-space: nowrap;
+    }
+    .brand-btn:hover { background: #f0f9ff; }
+    .conn-pill { border-radius: 12px; border: 2px solid; padding: 5px 12px; font-size: 13px; font-weight: 800; white-space: nowrap; }
+    .conn-pill.online { border-color: #059669; background: #ecfdf5; color: #065f46; }
+    .conn-pill.offline { border-color: #fda4af; background: #fff1f2; color: #be123c; }
+    .open-player-btn { border-radius: 16px; background: #0284c7; color: #fff; padding: 8px 16px; font-size: 15px; font-weight: 800; white-space: nowrap; }
+    .open-player-btn:hover { background: #0369a1; }
+    .tv-hint { max-width: 265px; font-size: 12px; font-weight: 700; line-height: 1.25; color: #475569; }
+    .gear-wrap { position: relative; }
+    .gear-btn { border-radius: 16px; background: #fff; padding: 8px 14px; font-size: 18px; line-height: 1; }
+    .gear-menu { position: absolute; right: 0; top: calc(100% + 8px); width: 265px; border-radius: 18px; background: #fff; padding: 8px; z-index: 50; }
+    .gear-item {
+      display: flex; align-items: center; gap: 10px; width: 100%; border: none; border-radius: 12px;
+      background: transparent; padding: 10px 12px; text-align: left; font-size: 14px; font-weight: 800; color: #1e293b; cursor: pointer;
+    }
+    .gear-item:hover { background: #f1f5f9; }
+    .gear-item.active { background: #e0f2fe; color: #0c4a6e; }
+    .gear-divider { margin: 6px 0; border-top: 1px solid #e2e8f0; }
+    .gear-sound-row { justify-content: space-between; }
+    .sound-switch {
+      display: inline-flex; align-items: center; width: 42px; height: 24px; border-radius: 999px;
+      border: 2px solid #1e293b; padding: 2px; transition: background 0.15s ease; flex-shrink: 0;
+    }
+    .sound-switch.on { background: #10b981; justify-content: flex-end; }
+    .sound-switch.off { background: #cbd5e1; justify-content: flex-start; }
+    .sound-knob { width: 16px; height: 16px; border-radius: 999px; background: #fff; border: 1.5px solid #1e293b; }
+    .gear-vol-wrap { padding: 8px 12px 10px; }
+    .gear-vol-head { display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; font-weight: 800; color: #1e293b; margin-bottom: 6px; }
+    .gear-vol-val { font-size: 12.5px; font-weight: 900; color: #0369a1; }
+    .gear-vol-slider { width: 100%; accent-color: #0284c7; cursor: pointer; height: 6px; }
+
+    /* Operator Main Layout */
+    .op-main {
+      position: relative; z-index: 1; width: 100%; max-width: 1280px; margin: 0 auto;
+      padding: 8px 24px 20px; flex: 1; display: flex; flex-direction: column;
+    }
+    .grid-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; align-items: start; }
+    .col-2 { grid-column: span 2; }
+    .col-4 { grid-column: span 4; }
+    .col-6 { grid-column: span 6; }
+    .col-8 { grid-column: span 8; }
+    @media (max-width: 1024px) {
+      .col-2, .col-4, .col-6, .col-8 { grid-column: span 12; }
+      .tv-hint { display: none; }
+    }
+
+    /* Home Menu */
+    .home-wrap { justify-content: center; }
+    .home-title { font-size: clamp(32px, 4vw, 46px); font-weight: 800; letter-spacing: -0.02em; }
+    .home-sub { margin-top: 4px; font-size: 17px; font-weight: 700; color: #475569; }
+    .r1-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      width: 100%; border-radius: 24px; padding: 14px 20px; text-align: left; background: rgba(255,255,255,0.96);
+    }
+    .r1-banner.active { background: #fde68a; }
+    .r1-banner-left { display: flex; align-items: center; gap: 14px; }
+    .r1-icon-box {
+      width: 48px; height: 48px; border-radius: 16px; border: 2.5px solid #1e293b; background: #fcd34d;
+      display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;
+    }
+    .r1-badge { border-radius: 12px; border: 2px solid #1e293b; background: #fff; padding: 5px 12px; font-size: 12px; font-weight: 900; white-space: nowrap; }
+    .menu-cards-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 680px) { .menu-cards-3 { grid-template-columns: 1fr; } }
+    .big-menu-card { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 14px; border-radius: 24px; padding: 24px 18px; text-align: center; }
+    .big-menu-card.blue { background: linear-gradient(180deg, #38bdf8, #2563eb); color: #fff; }
+    .big-menu-card.green { background: linear-gradient(180deg, #34d399, #16a34a); color: #fff; }
+    .big-menu-card.amber { background: linear-gradient(180deg, #fcd34d, #f97316); color: #0f172a; }
+    .big-card-icon {
+      width: 64px; height: 64px; border-radius: 18px; border: 3px solid #1e293b;
+      display: flex; align-items: center; justify-content: center; font-size: 32px; background: #fde047; color: #0f172a;
+    }
+    .big-menu-card.amber .big-card-icon { background: #fff; }
+    .big-card-title { font-family: var(--font-display); font-size: 23px; font-weight: 800; line-height: 1.2; }
+    .big-card-sub { margin-top: 6px; font-size: 14px; font-weight: 800; opacity: 0.9; }
+    .shortcut-tip { font-size: 13.5px; font-weight: 700; color: #475569; }
+
+    /* Mini Preview */
+    .preview-card { border-radius: 24px; padding: 12px; }
+    .preview-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 12.5px; font-weight: 800; }
+    .preview-status { font-size: 11px; color: #64748b; font-weight: 700; }
+    .preview-box { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 16px; border: 2.5px solid #1e293b; background: #e0f2fe; }
+    .preview-scale-stage { position: absolute; top: 0; left: 0; width: 1280px; height: 720px; transform-origin: top left; pointer-events: none; }
+
+    /* Round 2 Operator */
+    .r2-sidebar { border-radius: 24px; padding: 12px; }
+    .r2-sidebar-title { font-family: var(--font-display); font-size: 16px; font-weight: 800; text-align: center; margin-bottom: 10px; }
+    .r2-num-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 1024px) { .r2-num-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    .r2-num-btn {
+      cursor: pointer; border-radius: 14px; border: 2px solid #cbd5e1; background: #f8fafc;
+      padding: 10px 6px; font-family: var(--font-display); font-size: 20px; font-weight: 800; color: #1e293b;
+    }
+    .r2-num-btn:hover { border-color: #1e293b; background: #fef3c7; }
+    .r2-num-btn.active { border-color: #1e293b; background: #0284c7; color: #fff; box-shadow: 0 3px 0 #1e293b; }
+    .r2-center { display: flex; flex-direction: column; gap: 14px; }
+    .r2-panel { border-radius: 24px; padding: 16px; display: flex; flex-direction: column; }
+    .r2-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 2px solid #f1f5f9; }
+    .r2-badge-num {
+      width: 48px; height: 48px; border-radius: 16px; border: 3px solid #1e293b;
+      display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 24px; font-weight: 800; flex-shrink: 0;
+    }
+    .count-pill { border-radius: 12px; background: #f1f5f9; padding: 5px 12px; font-size: 12px; font-weight: 900; color: #334155; white-space: nowrap; }
+    .r2-ans-list { max-height: calc(100vh - 285px); min-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+    .r2-ans-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; cursor: pointer;
+      border-radius: 16px; border: 2px solid #e2e8f0; background: #fff; padding: 10px 14px; text-align: left;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .r2-ans-row:hover { border-color: #38bdf8; background: #f0f9ff; }
+    .r2-ans-row.shown { border-color: #059669; background: #ecfdf5; color: #064e3b; }
+    .r2-ans-idx {
+      width: 28px; height: 28px; border-radius: 10px; border: 2px solid #cbd5e1; background: #f1f5f9;
+      display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; flex-shrink: 0;
+    }
+    .r2-ans-row.shown .r2-ans-idx { border-color: #047857; background: #10b981; color: #fff; }
+    .r2-ans-text { font-size: 15px; font-weight: 700; line-height: 1.35; }
+    .r2-ans-tag {
+      border-radius: 10px; border: 1.5px solid #cbd5e1; background: #f1f5f9; padding: 4px 10px;
+      font-size: 12px; font-weight: 800; color: #334155; white-space: nowrap; flex-shrink: 0;
+    }
+    .r2-ans-row.shown .r2-ans-tag { border-color: #059669; background: #10b981; color: #fff; }
+    .r2-actions-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 600px) { .r2-actions-3 { grid-template-columns: 1fr; } }
+    .op-action-btn { border-radius: 16px; padding: 13px 16px; font-size: 17px; font-weight: 800; background: #fff; color: #0f172a; white-space: nowrap; }
+    .op-action-btn.primary { background: #10b981; color: #fff; }
+    .op-action-btn.warn { background: #fcd34d; color: #0f172a; }
+    .op-action-btn.sky { background: #0284c7; color: #fff; }
+
+    /* Round 3 Operator */
+    .r3-jump-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .r3-jump-btn { width: 32px; height: 32px; border-radius: 999px; border: 2px solid #cbd5e1; background: #f8fafc; font-size: 12px; font-weight: 900; cursor: pointer; }
+    .r3-jump-btn:hover { border-color: #1e293b; background: #fef3c7; }
+    .r3-jump-btn.active { border-color: #1e293b; background: #0284c7; color: #fff; }
+    .r3-op-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 20px; align-items: stretch; }
+    @media (max-width: 640px) { .r3-op-grid { grid-template-columns: 1fr; } }
+    .r3-thumb-box { aspect-ratio: 1 / 1; border-radius: 18px; border: 2.5px solid #1e293b; background: #f8fafc; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .r3-thumb-box img { width: 100%; height: 100%; object-fit: contain; }
+    .cheat-box { border-radius: 16px; border: 2px solid #fcd34d; background: #fffbeb; padding: 14px; }
+    .cheat-label { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; color: #b45309; margin-bottom: 4px; }
+    .cheat-answer { font-family: var(--font-display); font-size: 24px; font-weight: 800; color: #0f172a; }
+    .cheat-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; font-size: 13px; font-weight: 800; }
+    .hint-preview-box { border-radius: 16px; border: 1.5px solid #e2e8f0; background: #f8fafc; padding: 14px; margin-top: 12px; }
+    .r3-controls-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    /* Editor */
+    .editor-card { max-width: 1120px; width: 100%; margin: 0 auto; border-radius: 24px; padding: 22px; }
+    .editor-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 18px; }
+    .small-btn { border-radius: 12px; padding: 8px 14px; font-size: 13.5px; font-weight: 800; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+    .tabs-bar { display: flex; gap: 8px; border-radius: 16px; background: #f1f5f9; padding: 6px; margin-bottom: 20px; }
+    .tab-btn { flex: 1; border: 2px solid transparent; border-radius: 12px; background: transparent; padding: 10px 14px; font-size: 15px; font-weight: 800; color: #475569; cursor: pointer; }
+    .tab-btn.active { border-color: #1e293b; color: #0f172a; }
+    .tab-btn.active.amber { background: #fcd34d; }
+    .tab-btn.active.green { background: #6ee7b7; }
+    .editor-item-card { border-radius: 18px; border: 2px solid #cbd5e1; background: #fff; padding: 16px; margin-bottom: 14px; }
+    .field-input, .field-textarea { width: 100%; border-radius: 12px; border: 1.5px solid #cbd5e1; padding: 8px 12px; font-size: 14px; font-weight: 700; color: #0f172a; outline: none; }
+    .field-input:focus, .field-textarea:focus { border-color: #0284c7; }
+    .toast-box { border-radius: 14px; border: 2px solid; padding: 10px 14px; font-size: 14px; font-weight: 800; margin-bottom: 14px; }
+    .toast-box.success { border-color: #059669; background: #ecfdf5; color: #065f46; }
+    .toast-box.error { border-color: #e11d48; background: #fff1f2; color: #9f1239; }
+
+    /* Modal */
+    .modal-overlay { position: fixed; inset: 0; z-index: 80; background: rgba(15,23,42,0.52); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-box { width: 100%; max-width: 440px; border-radius: 24px; background: #fff; padding: 24px; }
+
+    /* Player Fullscreen Stage (Zero Chrome) */
+    .player-viewport { position: relative; width: 100vw; height: 100vh; overflow: hidden; user-select: none; display: flex; flex-direction: column; }
+    .player-viewport.cursor-hidden { cursor: none; }
+    .stage-root { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; user-select: none; }
+    .stage-content { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; width: 100%; height: 100%; }
+    .stage-idle { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center; }
+    .idle-book-box {
+      width: 112px; height: 112px; border-radius: 32px; border: 4px solid #1e293b; background: #fcd34d;
+      box-shadow: 0 8px 0 #1e293b; display: flex; align-items: center; justify-content: center; margin-bottom: 28px;
+    }
+    .idle-subtitle {
+      border-radius: 16px; border: 3px solid #1e293b; background: #fff; padding: 8px 24px;
+      font-family: var(--font-display); font-size: 26px; font-weight: 800; color: #0369a1; margin-bottom: 18px;
+    }
+    .idle-title {
+      font-family: var(--font-display); font-size: clamp(56px, 7vw, 102px); font-weight: 800;
+      letter-spacing: -0.02em; color: #0f172a; text-shadow: 0 5px 0 rgba(255,255,255,0.95);
+    }
+    .idle-sound-hint {
+      margin-top: 24px; font-size: 15px; font-weight: 700; color: rgba(30, 41, 59, 0.52);
+    }
+    .stage-r1 { flex: 1; display: flex; align-items: center; justify-content: center; padding: 48px; text-align: center; }
+    .stage-r1-card { max-width: 900px; border-radius: 40px; padding: 48px 56px; }
+    .stage-r2 { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 26px 40px; }
+    .stage-r2.very-dense { padding: 18px 36px; }
+    .r2-stage-head { display: flex; align-items: center; justify-content: center; gap: 24px; }
+    .r2-stage-head.centered { margin: auto; flex-direction: column; text-align: center; gap: 22px; }
+    .orb {
+      position: relative; border-radius: 999px; border: 4px solid #1e293b; box-shadow: 0 10px 0 #1e293b;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .orb::before {
+      content: ""; position: absolute; top: 14%; left: 18%; width: 34%; height: 16%;
+      border-radius: 999px; background: rgba(255,255,255,0.42); transform: rotate(-14deg);
+    }
+    .orb-lg { width: 240px; height: 240px; font-size: 116px; }
+    .orb-md { width: 116px; height: 116px; font-size: 56px; }
+    .orb-sm { width: 92px; height: 92px; font-size: 46px; }
+    .orb-val { font-family: var(--font-display); font-weight: 800; }
+    .r2-answers-wrap { margin: auto 0; width: 100%; }
+    .r2-answers-wrap.single-col { max-width: 980px; margin: auto; display: flex; flex-direction: column; gap: 16px; }
+    .r2-answers-wrap.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .r2-answers-wrap.two-col.very-dense { gap: 10px; }
+    .r2-stage-ans-card { display: flex; align-items: center; gap: 16px; border-radius: 24px; background: #fff; padding: 16px 24px; }
+    .r2-stage-ans-card.very-dense { border-radius: 18px; gap: 12px; padding: 10px 16px; }
+    .r2-stage-badge {
+      width: 48px; height: 48px; border-radius: 16px; border: 2.5px solid #1e293b; background: #fcd34d;
+      display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 24px; font-weight: 800; flex-shrink: 0;
+    }
+    .r2-stage-ans-card.very-dense .r2-stage-badge { width: 36px; height: 36px; border-radius: 12px; font-size: 18px; }
+    .r2-stage-ans-text { font-weight: 800; line-height: 1.3; color: #0f172a; }
+    .stage-r3 { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 24px 40px; }
+    .r3-stage-top { display: flex; align-items: center; justify-content: space-between; }
+    .r3-counter-pill { border-radius: 16px; background: #fcd34d; padding: 8px 22px; font-family: var(--font-display); font-size: 28px; font-weight: 800; }
+    .r3-stage-center { margin: auto 0; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .r3-stage-grid { width: 100%; display: grid; grid-template-columns: 1fr; align-items: center; gap: 28px; }
+    .r3-stage-grid.split { grid-template-columns: 1fr 1fr; }
+    .r3-img-frame { border-radius: 32px; background: #fef3c7; padding: 12px; display: inline-flex; margin: 0 auto; }
+    .r3-img-inner { border-radius: 18px; border: 2.5px solid #1e293b; background: #fff; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .r3-img-inner img { height: 100%; width: auto; max-width: 100%; object-fit: contain; display: block; }
+    .r3-answer-card { border-radius: 36px; background: #fff; padding: 32px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .testament-badge {
+      display: inline-flex; align-items: center; gap: 8px; border-radius: 16px; border: 3px solid #1e293b;
+      padding: 10px 26px; font-family: var(--font-display); font-size: 28px; font-weight: 800; margin-bottom: 18px;
+    }
+    .testament-badge.old { background: linear-gradient(180deg, #fde68a, #f59e0b); color: #451a03; }
+    .testament-badge.new { background: linear-gradient(180deg, #38bdf8, #2563eb); color: #fff; }
+    .r3-ref-pill { margin-top: 18px; border-radius: 16px; border: 2px solid #1e293b; background: #f1f5f9; padding: 10px 24px; font-size: 24px; font-weight: 900; color: #075985; }
+    .r3-hint-banner { width: 100%; max-width: 1100px; border-radius: 24px; background: #fef9c3; padding: 14px 28px; text-align: center; font-size: 28px; font-weight: 800; line-height: 1.3; }
+    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <canvas id="confetti-canvas" class="hidden"></canvas>
+  <script>
+  // === MODULE ÂM THANH (sound.js inline) ===
+  var Sound = (function () {
+    'use strict';
+    var ctx = null;
+    var masterGain = null;
+    var enabled = true;
+    var volume = 0.45;
+    var unlocked = false;
+    var activeVoices = [];
+    var activeTimers = [];
+
+    function ensureContext() {
+      try {
+        if (!ctx) {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          ctx = new AudioCtx();
+          masterGain = ctx.createGain();
+          masterGain.gain.value = enabled ? volume : 0;
+          masterGain.connect(ctx.destination);
+        }
+        return ctx;
+      } catch (e) { return null; }
+    }
+
+    function unlock() {
+      try {
+        var c = ensureContext();
+        if (!c) return false;
+        if (c.state === 'suspended' && typeof c.resume === 'function') {
+          c.resume().catch(function () {});
+        }
+        var buf = c.createBuffer(1, 1, 22050);
+        var src = c.createBufferSource();
+        src.buffer = buf;
+        src.connect(c.destination);
+        src.start(0);
+        unlocked = true;
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function isUnlocked() { return unlocked; }
+    function setEnabled(val) {
+      enabled = Boolean(val);
+      try {
+        if (masterGain && ctx) {
+          masterGain.gain.setTargetAtTime(enabled ? volume : 0, ctx.currentTime, 0.015);
+        }
+      } catch (e) {}
+    }
+    function setVolume(pct) {
+      var clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+      volume = clamped / 100;
+      try {
+        if (masterGain && ctx) {
+          masterGain.gain.setTargetAtTime(enabled ? volume : 0, ctx.currentTime, 0.015);
+        }
+      } catch (e) {}
+    }
+
+    function stopCurrent() {
+      try {
+        for (var i = 0; i < activeTimers.length; i++) clearTimeout(activeTimers[i]);
+        activeTimers = [];
+        var c = ctx;
+        var now = c ? c.currentTime : 0;
+        for (var j = 0; j < activeVoices.length; j++) {
+          var v = activeVoices[j];
+          try {
+            if (v.gain && c) {
+              v.gain.gain.cancelScheduledValues(now);
+              v.gain.gain.setValueAtTime(Math.max(0.0001, v.gain.gain.value || 0.0001), now);
+              v.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+            }
+            if (v.node && typeof v.node.stop === 'function') {
+              v.node.stop(now + 0.022);
+            }
+          } catch (e) {}
+        }
+        activeVoices = [];
+      } catch (e) {}
+    }
+
+    function scheduleTone(opts) {
+      var c = ctx;
+      if (!c || !masterGain) return;
+      var t0 = c.currentTime + (opts.delay || 0);
+      var dur = opts.duration || 0.2;
+      var attack = opts.attack || 0.012;
+      var peak = Math.max(0.001, opts.gain || 0.25);
+
+      var osc = c.createOscillator();
+      var g = c.createGain();
+      osc.type = opts.type || 'sine';
+      osc.frequency.setValueAtTime(opts.freq, t0);
+      if (opts.endFreq && opts.endFreq !== opts.freq) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, opts.endFreq), t0 + dur);
+      }
+
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(peak, t0 + attack);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
+
+      var voice = { node: osc, gain: g };
+      activeVoices.push(voice);
+      osc.onended = function () {
+        var idx = activeVoices.indexOf(voice);
+        if (idx !== -1) activeVoices.splice(idx, 1);
+        try { osc.disconnect(); g.disconnect(); } catch (e) {}
+      };
+    }
+
+    // 1. Chọn số / chuyển slide (Vòng 2): pop tròn, 2 nốt lên nhanh ~0.2s
+    function playSelectNumber() {
+      scheduleTone({ type: 'triangle', freq: 523.25, endFreq: 560, delay: 0, duration: 0.085, gain: 0.28, attack: 0.008 });
+      scheduleTone({ type: 'sine', freq: 783.99, endFreq: 810, delay: 0.065, duration: 0.13, gain: 0.26, attack: 0.008 });
+    }
+
+    // 2. Hiện đáp án (Vòng 2): tiếng ting nhẹ, trong ~0.3s
+    function playRevealAnswer() {
+      scheduleTone({ type: 'sine', freq: 880, delay: 0, duration: 0.28, gain: 0.28, attack: 0.008 });
+      scheduleTone({ type: 'sine', freq: 1318.51, delay: 0.012, duration: 0.24, gain: 0.12, attack: 0.008 });
+    }
+
+    // 3. Hiện hình mới (Vòng 3): whoosh mềm rất ngắn ~0.3s
+    function playNewImage() {
+      var c = ctx;
+      if (!c || !masterGain) return;
+      var dur = 0.28;
+      var bufSize = Math.floor(c.sampleRate * dur);
+      var buf = c.createBuffer(1, bufSize, c.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+
+      var src = c.createBufferSource();
+      src.buffer = buf;
+
+      var filter = c.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.Q.setValueAtTime(1.6, c.currentTime);
+      filter.frequency.setValueAtTime(340, c.currentTime);
+      filter.frequency.exponentialRampToValueAtTime(1150, c.currentTime + 0.14);
+      filter.frequency.exponentialRampToValueAtTime(480, c.currentTime + dur);
+
+      var g = c.createGain();
+      g.gain.setValueAtTime(0.0001, c.currentTime);
+      g.gain.linearRampToValueAtTime(0.24, c.currentTime + 0.07);
+      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dur);
+
+      src.connect(filter);
+      filter.connect(g);
+      g.connect(masterGain);
+      src.start(c.currentTime);
+      src.stop(c.currentTime + dur + 0.02);
+
+      var voice = { node: src, gain: g };
+      activeVoices.push(voice);
+      src.onended = function () {
+        var idx = activeVoices.indexOf(voice);
+        if (idx !== -1) activeVoices.splice(idx, 1);
+        try { src.disconnect(); filter.disconnect(); g.disconnect(); } catch (e) {}
+      };
+    }
+
+    // 4. Hiện sự kiện (Vòng 3, bước 1): "ta-da" nhẹ ~0.5s
+    function playRevealEvent() {
+      scheduleTone({ type: 'triangle', freq: 659.25, delay: 0, duration: 0.13, gain: 0.25, attack: 0.01 });
+      scheduleTone({ type: 'triangle', freq: 880, delay: 0.11, duration: 0.36, gain: 0.28, attack: 0.012 });
+      scheduleTone({ type: 'sine', freq: 1318.51, delay: 0.11, duration: 0.32, gain: 0.1, attack: 0.012 });
+    }
+
+    // 5. Hiện Cựu Ước / Tân Ước (Vòng 3, bước 2): fanfare ngắn ~1s (hợp âm trưởng đi lên)
+    function playRevealTestament() {
+      scheduleTone({ type: 'triangle', freq: 523.25, delay: 0, duration: 0.16, gain: 0.22, attack: 0.01 });
+      scheduleTone({ type: 'triangle', freq: 659.25, delay: 0.12, duration: 0.16, gain: 0.23, attack: 0.01 });
+      scheduleTone({ type: 'triangle', freq: 783.99, delay: 0.24, duration: 0.18, gain: 0.24, attack: 0.01 });
+      scheduleTone({ type: 'triangle', freq: 1046.5, delay: 0.37, duration: 0.62, gain: 0.26, attack: 0.015 });
+      scheduleTone({ type: 'sine', freq: 659.25, delay: 0.37, duration: 0.56, gain: 0.11, attack: 0.02 });
+      scheduleTone({ type: 'sine', freq: 783.99, delay: 0.37, duration: 0.56, gain: 0.11, attack: 0.02 });
+    }
+
+    // 6. Ẩn đáp án: tiếng "bloop" nhỏ đi xuống ~0.15s
+    function playHideAnswer() {
+      scheduleTone({ type: 'sine', freq: 470, endFreq: 220, delay: 0, duration: 0.145, gain: 0.16, attack: 0.008 });
+    }
+
+    // 7. Về màn hình chờ / trang chủ: giai điệu ngắn 4 nốt vui tươi ~1s
+    function playGoIdle() {
+      scheduleTone({ type: 'sine', freq: 392.0, delay: 0, duration: 0.18, gain: 0.2, attack: 0.012 });
+      scheduleTone({ type: 'sine', freq: 523.25, delay: 0.17, duration: 0.18, gain: 0.22, attack: 0.012 });
+      scheduleTone({ type: 'sine', freq: 659.25, delay: 0.34, duration: 0.18, gain: 0.22, attack: 0.012 });
+      scheduleTone({ type: 'triangle', freq: 783.99, delay: 0.51, duration: 0.44, gain: 0.24, attack: 0.015 });
+    }
+
+    var EFFECTS = {
+      selectNumber: playSelectNumber,
+      revealAnswer: playRevealAnswer,
+      newImage: playNewImage,
+      revealEvent: playRevealEvent,
+      revealTestament: playRevealTestament,
+      hideAnswer: playHideAnswer,
+      goIdle: playGoIdle
+    };
+
+    function play(effectName) {
+      try {
+        if (!enabled || !unlocked || volume <= 0) return;
+        var fn = EFFECTS[effectName];
+        if (!fn) return;
+        var c = ensureContext();
+        if (!c) return;
+        if (c.state === 'suspended' && typeof c.resume === 'function') {
+          c.resume().catch(function () {});
+        }
+        stopCurrent();
+        fn();
+      } catch (e) {}
+    }
+
+    return {
+      unlock: unlock,
+      isUnlocked: isUnlocked,
+      setEnabled: setEnabled,
+      setVolume: setVolume,
+      play: play,
+      stopAll: stopCurrent
+    };
+  })();
+
+  (function () {
+    'use strict';
+
+    var STORAGE_DATA_KEY = 'bible_quiz_v1_data';
+    var STORAGE_PRES_KEY = 'bible_quiz_sync_presentation_v2';
+    var STORAGE_MSG_KEY = 'bible_quiz_sync_msg_v2';
+    var STORAGE_HEARTBEAT_KEY = 'bible_quiz_player_heartbeat_v2';
+    var STORAGE_SOUND_KEY = 'bible_quiz_sound_settings_v1';
+    var CHANNEL_NAME = 'do_vui_kinh_thanh_sync_v2';
+    var IDB_NAME = 'do_vui_kinh_thanh_media_v1';
+    var IDB_STORE = 'images';
+
+    var ORB_PALETTES = [
+      { bg: 'linear-gradient(135deg, #fcd34d, #f97316)', color: '#0f172a' },
+      { bg: 'linear-gradient(135deg, #7dd3fc, #3b82f6)', color: '#ffffff' },
+      { bg: 'linear-gradient(135deg, #6ee7b7, #22c55e)', color: '#0f172a' },
+      { bg: 'linear-gradient(135deg, #f9a8d4, #f43f5e)', color: '#ffffff' },
+      { bg: 'linear-gradient(135deg, #c4b5fd, #9333ea)', color: '#ffffff' },
+      { bg: 'linear-gradient(135deg, #fde047, #f59e0b)', color: '#0f172a' },
+      { bg: 'linear-gradient(135deg, #67e8f9, #14b8a6)', color: '#0f172a' },
+      { bg: 'linear-gradient(135deg, #f0abfc, #db2777)', color: '#ffffff' }
+    ];
+
+    var DEFAULT_ROUND2 = [
+      { id: 'r2-3', number: 3, answers: ['Sau 3 ngày Chúa Giê-xu sống lại', 'Giô-na ở trong bụng cá 3 ngày đêm', 'Phi-e-rơ chối Chúa 3 lần'] },
+      { id: 'r2-5', number: 5, answers: ['5 ổ bánh trong phép lạ Chúa hóa bánh cho 5000 người ăn'] },
+      { id: 'r2-6', number: 6, answers: ['Đức Chúa Trời dựng nên trời đất trong 6 ngày'] },
+      {
+        id: 'r2-7',
+        number: 7,
+        answers: [
+          'Đức Chúa Trời tạo dựng trời đất trong 6 ngày và nghỉ ngày thứ 7',
+          'Nô-ê được báo trước 7 ngày trước khi nước lụt đến',
+          'Nô-ê sai chim bồ câu ra khỏi tàu, đợi thêm 7 ngày rồi lại thả ra',
+          'Giô-sép giải mộng Pha-ra-ôn về 7 năm được mùa và 7 năm đói kém',
+          'Dân Y-sơ-ra-ên đi vòng quanh thành Giê-ri-cô 7 ngày',
+          'Ngày thứ 7, dân Y-sơ-ra-ên đi vòng quanh thành Giê-ri-cô 7 lần',
+          'Na-a-man tắm dưới sông Giô-đanh 7 lần và được sạch bệnh phung',
+          'Ê-li sai đầy tớ nhìn về phía biển 7 lần khi cầu xin mưa',
+          'Chúa Giê-xu dạy Phi-e-rơ phải tha thứ không phải đến 7 lần mà đến 70 lần 7'
+        ]
+      },
+      { id: 'r2-8', number: 8, answers: ['8 người trong gia đình Nô-ê vào tàu'] },
+      { id: 'r2-10', number: 10, answers: ['10 Điều răn', '10 tai vạ giáng xuống Ai Cập', '10 người phung'] },
+      { id: 'r2-12', number: 12, answers: ['12 sứ đồ', '12 giỏ bánh dư'] },
+      { id: 'r2-30', number: 30, answers: ['Giu-đa nhận 30 miếng bạc để phản bội Chúa Giê-xu'] },
+      {
+        id: 'r2-40',
+        number: 40,
+        answers: [
+          'Mưa tuôn xuống đất thời Nô-ê 40 ngày đêm',
+          'Môi-se ở trên núi Si-na-i 40 ngày đêm',
+          'Môi-se cầu thay cho dân Y-sơ-ra-ên 40 ngày đêm',
+          'Các thám tử do thám xứ Ca-na-an 40 ngày',
+          'Dân Y-sơ-ra-ên lang thang trong đồng vắng 40 năm',
+          'Đa-vít nghe lời thách thức của Gô-li-át 40 ngày',
+          'Ê-li đi 40 ngày đêm đến núi Hô-rếp',
+          'Chúa Giê-xu kiêng ăn trong đồng vắng 40 ngày đêm',
+          'Chúa Giê-xu ở với các môn đồ 40 ngày sau khi sống lại trước khi thăng thiên'
+        ]
+      },
+      { id: 'r2-99', number: 99, answers: ['Người chăn chiên bỏ 99 con chiên để đi tìm một con bị lạc'] }
+    ];
+
+    var DEFAULT_ROUND3 = [
+      { id: 'r3-1', image: './assets/aistudio/hinh1_4eb34d75.jpg', hint: '', answer: 'Giô-na bị cá lớn nuốt', reference: 'Giô-na 1–2', testament: 'Cựu Ước' },
+      { id: 'r3-2', image: './assets/aistudio/hinh2_1627b03b.jpg', hint: '', answer: 'Chúa Giê-xu hóa bánh và cá cho năm ngàn người ăn', reference: 'Giăng 6:1–14', testament: 'Tân Ước' },
+      { id: 'r3-3', image: './assets/aistudio/hinh3_3250c6dc.jpg', hint: 'Một con đường khô ráo xuất hiện giữa biển, dân sự đi qua trên đất khô.', answer: 'Môi-se rẽ Biển Đỏ', reference: 'Xuất Ê-díp-tô Ký 14', testament: 'Cựu Ước' },
+      { id: 'r3-4', image: './assets/aistudio/hinh4_0c7b0b2a.jpg', hint: 'Một chàng trai trẻ đối đầu với một chiến binh khổng lồ chỉ bằng một chiếc trành ném đá.', answer: 'Đa-vít đánh bại Gô-li-át', reference: 'I Sa-mu-ên 17', testament: 'Cựu Ước' },
+      { id: 'r3-5', image: './assets/aistudio/hinh5_b8b57826.jpg', hint: 'Một người đàn ông dùng sức mạnh đẩy đổ hai cây trụ của một ngôi nhà lớn.', answer: 'Sam-sôn phá đổ đền thờ người Phi-li-tin', reference: 'Các Quan Xét 16', testament: 'Cựu Ước' },
+      { id: 'r3-6', image: './assets/aistudio/hinh6_e72975eb.jpg', hint: 'Một người thấp bé trèo lên cây để nhìn thấy Chúa Giê-xu.', answer: 'Xa-chê trèo lên cây sung', reference: 'Lu-ca 19:1–10', testament: 'Tân Ước' },
+      { id: 'r3-7', image: './assets/aistudio/hinh7_ea4fa02d.jpg', hint: 'Một công trình cao lớn được xây dựng, nhưng mọi người bỗng nói những ngôn ngữ khác nhau.', answer: 'Tháp Ba-bên', reference: 'Sáng Thế Ký 11:1–9', testament: 'Cựu Ước' },
+      { id: 'r3-8', image: './assets/aistudio/hinh8_f2bff719.jpg', hint: 'Một người bước đi trên mặt nước giữa biển hồ đang có sóng gió.', answer: 'Chúa Giê-xu đi trên mặt biển', reference: 'Ma-thi-ơ 14:22–33', testament: 'Tân Ước' }
+    ];
+
+    function defaultPresentation() {
+      return { activeRound: 'idle', round2Index: 0, round2RevealedIndices: [], round3Index: 0, round3RevealStep: 0, lastSound: null };
+    }
+    function loadSoundSettings() {
+      try {
+        var raw = localStorage.getItem(STORAGE_SOUND_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            return {
+              enabled: parsed.enabled !== false,
+              volume: typeof parsed.volume === 'number' ? Math.max(0, Math.min(100, Math.round(parsed.volume))) : 45
+            };
+          }
+        }
+      } catch (e) {}
+      return { enabled: true, volume: 45 };
+    }
+    function saveSoundSettings(settings) {
+      try { localStorage.setItem(STORAGE_SOUND_KEY, JSON.stringify(settings)); } catch (e) {}
+    }
+    function applySoundSettings(settings) {
+      if (!settings) return;
+      Sound.setEnabled(settings.enabled);
+      Sound.setVolume(settings.volume);
+    }
+    function clone(v) { return JSON.parse(JSON.stringify(v)); }
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function sortRound2(items) { return items.slice().sort(function (a, b) { return a.number - b.number; }); }
+    function reorderArray(list, fromIdx, toIdx) {
+      if (fromIdx < 0 || fromIdx >= list.length || toIdx < 0 || toIdx >= list.length || fromIdx === toIdx) return list;
+      var copy = list.slice();
+      copy.splice(toIdx, 0, copy.splice(fromIdx, 1)[0]);
+      return copy;
+    }
+    function clampPresentation(pres) {
+      var maxR2 = Math.max(0, state.quiz.round2.length - 1);
+      var maxR3 = Math.max(0, state.quiz.round3.length - 1);
+      return {
+        activeRound: pres.activeRound || 'idle',
+        round2Index: Math.max(0, Math.min(maxR2, pres.round2Index || 0)),
+        round2RevealedIndices: Array.isArray(pres.round2RevealedIndices) ? pres.round2RevealedIndices.slice() : [],
+        round3Index: Math.max(0, Math.min(maxR3, pres.round3Index || 0)),
+        round3RevealStep: pres.round3RevealStep === 1 || pres.round3RevealStep === 2 ? pres.round3RevealStep : 0,
+        lastSound: pres.lastSound && typeof pres.lastSound === 'object' ? pres.lastSound : null
+      };
+    }
+    function validateBackup(raw) {
+      if (!raw || typeof raw !== 'object') return { error: 'Tệp JSON không hợp lệ.' };
+      if (!Array.isArray(raw.round2) || !Array.isArray(raw.round3)) return { error: 'Tệp JSON thiếu dữ liệu Vòng 2 hoặc Vòng 3.' };
+      var r2 = [], seen = {};
+      for (var i = 0; i < raw.round2.length; i++) {
+        var e = raw.round2[i];
+        if (!e || typeof e.number !== 'number' || Math.floor(e.number) !== e.number || e.number < 0) {
+          return { error: 'Mục Vòng 2 thứ ' + (i + 1) + ' có con số không hợp lệ.' };
+        }
+        if (seen[e.number]) continue;
+        seen[e.number] = true;
+        r2.push({
+          id: typeof e.id === 'string' && e.id.trim() ? e.id : 'r2-imp-' + i + '-' + e.number,
+          number: e.number,
+          answers: Array.isArray(e.answers) ? e.answers.filter(function (a) { return typeof a === 'string'; }) : []
+        });
+      }
+      var r3 = [];
+      for (var j = 0; j < raw.round3.length; j++) {
+        var q = raw.round3[j];
+        if (!q || typeof q.answer !== 'string') return { error: 'Câu hỏi Vòng 3 thứ ' + (j + 1) + ' không hợp lệ.' };
+        r3.push({
+          id: typeof q.id === 'string' && q.id.trim() ? q.id : 'r3-imp-' + j,
+          image: typeof q.image === 'string' ? q.image : '',
+          hint: typeof q.hint === 'string' ? q.hint : '',
+          answer: q.answer,
+          reference: typeof q.reference === 'string' ? q.reference : '',
+          testament: q.testament === 'Tân Ước' ? 'Tân Ước' : 'Cựu Ước'
+        });
+      }
+      return { data: { version: 1, round2: sortRound2(r2), round3: r3 } };
+    }
+
+    // IndexedDB Media + LocalStorage
+    var imageCache = {};
+    var idbPromise = null;
+    function openMediaDb() {
+      if (idbPromise) return idbPromise;
+      idbPromise = new Promise(function (resolve) {
+        if (typeof indexedDB === 'undefined') { resolve(null); return; }
+        try {
+          var req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = function (ev) {
+            var db = ev.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+          };
+          req.onsuccess = function (ev) { resolve(ev.target.result); };
+          req.onerror = function () { resolve(null); };
+        } catch (err) { resolve(null); }
+      });
+      return idbPromise;
+    }
+    function saveImageToIdb(key, dataUrl) {
+      imageCache[key] = dataUrl;
+      return openMediaDb().then(function (db) {
+        if (!db) return false;
+        return new Promise(function (resolve) {
+          try {
+            var tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(dataUrl, key);
+            tx.oncomplete = function () { resolve(true); };
+            tx.onerror = function () { resolve(false); };
+          } catch (e) { resolve(false); }
+        });
+      });
+    }
+    function loadImageFromIdb(key) {
+      if (imageCache[key]) return Promise.resolve(imageCache[key]);
+      return openMediaDb().then(function (db) {
+        if (!db) return '';
+        return new Promise(function (resolve) {
+          try {
+            var tx = db.transaction(IDB_STORE, 'readonly');
+            var req = tx.objectStore(IDB_STORE).get(key);
+            req.onsuccess = function () { var v = req.result || ''; if (v) imageCache[key] = v; resolve(v); };
+            req.onerror = function () { resolve(''); };
+          } catch (e) { resolve(''); }
+        });
+      });
+    }
+    function hydrateQuizMedia(round3List) {
+      var tasks = [];
+      for (var i = 0; i < round3List.length; i++) {
+        (function (q) {
+          if (q.image && q.image.indexOf('idb://') === 0 && !imageCache[q.image.slice(6)]) {
+            tasks.push(loadImageFromIdb(q.image.slice(6)));
+          }
+        })(round3List[i]);
+      }
+      return Promise.all(tasks);
+    }
+    function resolveImgSrc(src) {
+      if (!src) return '';
+      if (src.indexOf('idb://') === 0) return imageCache[src.slice(6)] || '';
+      if (location.protocol === 'file:' && src.indexOf('./assets/aistudio/') === 0) return './public/' + src.slice(2);
+      return src;
+    }
+    function loadStoredQuiz() {
+      try {
+        var raw = localStorage.getItem(STORAGE_DATA_KEY);
+        if (raw) {
+          var check = validateBackup(JSON.parse(raw));
+          if (check.data) return { round2: check.data.round2, round3: check.data.round3 };
+        }
+      } catch (e) {}
+      return { round2: clone(DEFAULT_ROUND2), round3: clone(DEFAULT_ROUND3) };
+    }
+    function saveStoredQuiz(quiz) {
+      try { localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify({ version: 1, round2: quiz.round2, round3: quiz.round3 })); } catch (e) {}
+    }
+    function loadStoredPresentation() {
+      try { var raw = localStorage.getItem(STORAGE_PRES_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+      return defaultPresentation();
+    }
+    function saveStoredPresentation(pres) {
+      try { localStorage.setItem(STORAGE_PRES_KEY, JSON.stringify(pres)); } catch (e) {}
+    }
+    function resizeImageToDataUrl(file, maxDim, quality) {
+      return new Promise(function (resolve, reject) {
+        var reader = new FileReader();
+        reader.onerror = function () { reject(new Error('Không thể đọc tệp hình ảnh.')); };
+        reader.onload = function () {
+          var img = new Image();
+          img.onerror = function () { reject(new Error('Tệp không phải định dạng ảnh hợp lệ.')); };
+          img.onload = function () {
+            var w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            var c = document.createElement('canvas'); c.width = w; c.height = h;
+            var ctx = c.getContext('2d');
+            if (!ctx) { reject(new Error('Trình duyệt không hỗ trợ xử lý ảnh.')); return; }
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL('image/jpeg', quality));
+          };
+          img.src = String(reader.result);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Pure Canvas Confetti
+    var confettiParticles = [];
+    var confettiRaf = null;
+    function triggerConfetti(kind) {
+      var canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      canvas.classList.remove('hidden');
+      var colors = ['#facc15', '#38bdf8', '#4ade80', '#fb7185', '#a78bfa'];
+      var count = kind === 'celebration' ? 56 : 30;
+      var originY = kind === 'celebration' ? canvas.height * 0.62 : canvas.height * 0.72;
+      for (var i = 0; i < count; i++) {
+        var angle = (-Math.PI / 2) + (Math.random() - 0.5) * 1.45;
+        var speed = 7 + Math.random() * 9;
+        confettiParticles.push({
+          x: canvas.width * (0.25 + Math.random() * 0.5), y: originY,
+          vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+          w: 7 + Math.random() * 6, h: 5 + Math.random() * 5,
+          rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.24,
+          color: colors[i % colors.length], alpha: 1
+        });
+      }
+      if (!confettiRaf) {
+        var step = function () {
+          var ctx = canvas.getContext('2d');
+          if (!ctx) { confettiRaf = null; return; }
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (var j = confettiParticles.length - 1; j >= 0; j--) {
+            var p = confettiParticles[j];
+            p.x += p.vx; p.y += p.vy; p.vy += 0.28; p.vx *= 0.99; p.rot += p.vrot; p.alpha -= 0.011;
+            if (p.alpha <= 0 || p.y > canvas.height + 30) { confettiParticles.splice(j, 1); continue; }
+            ctx.save(); ctx.globalAlpha = Math.max(0, p.alpha); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+            ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+          }
+          if (confettiParticles.length > 0) confettiRaf = requestAnimationFrame(step);
+          else { confettiRaf = null; canvas.classList.add('hidden'); }
+        };
+        confettiRaf = requestAnimationFrame(step);
+      }
+    }
+
+    // State & Cross-Tab Sync
+    var isPlayerMode = function () { return location.hash === '#player' || location.search.indexOf('mode=player') !== -1; };
+    var state = {
+      view: 'menu',
+      quiz: loadStoredQuiz(),
+      presentation: defaultPresentation(),
+      soundSettings: loadSoundSettings(),
+      audioUnlocked: false,
+      lastSoundId: '',
+      playerConnected: false,
+      lastHeartbeat: 0,
+      settingsOpen: false,
+      editorTab: 'round2',
+      newR2Error: '',
+      r2Drafts: {},
+      toast: null,
+      confirm: null,
+      cursorHidden: false,
+      lastRevealCheck: { round: 'idle', r2Idx: 0, r2Len: 0, r3Idx: 0, r3Step: 0 },
+      lastSyncedPresJson: ''
+    };
+    state.presentation = clampPresentation(loadStoredPresentation());
+    state.lastSyncedPresJson = JSON.stringify(state.presentation);
+    applySoundSettings(state.soundSettings);
+
+    var bc = null;
+    try { if (typeof BroadcastChannel !== 'undefined') bc = new BroadcastChannel(CHANNEL_NAME); } catch (e) { bc = null; }
+
+    function postSync(msg) {
+      msg._ts = Date.now(); msg._rand = Math.random();
+      if (bc) { try { bc.postMessage(msg); } catch (e) {} }
+      try { localStorage.setItem(STORAGE_MSG_KEY, JSON.stringify(msg)); } catch (e) {}
+    }
+    function broadcastFullState(soundName) {
+      if (soundName) {
+        state.presentation.lastSound = {
+          id: Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+          name: soundName,
+          ts: Date.now()
+        };
+      }
+      saveStoredPresentation(state.presentation);
+      state.lastSyncedPresJson = JSON.stringify(state.presentation);
+      postSync({
+        type: 'SYNC_STATE',
+        presentation: state.presentation,
+        quiz: state.quiz,
+        images: imageCache,
+        soundSettings: state.soundSettings
+      });
+    }
+    function sendHeartbeat(type) {
+      try {
+        if (type === 'PLAYER_BYE') localStorage.removeItem(STORAGE_HEARTBEAT_KEY);
+        else localStorage.setItem(STORAGE_HEARTBEAT_KEY, String(Date.now()));
+      } catch (e) {}
+      postSync({ type: type });
+    }
+    function maybePlaySyncedSound(pres) {
+      if (!isPlayerMode() || !pres || !pres.lastSound) return;
+      var snd = pres.lastSound;
+      if (!snd.id || snd.id === state.lastSoundId) return;
+      state.lastSoundId = snd.id;
+      if (typeof snd.ts === 'number' && Date.now() - snd.ts > 3500) return;
+      Sound.play(snd.name);
+    }
+    function handleIncomingSync(msg) {
+      if (!msg || !msg.type) return;
+      if (msg.images && typeof msg.images === 'object') {
+        Object.keys(msg.images).forEach(function (k) { if (msg.images[k] && !imageCache[k]) imageCache[k] = msg.images[k]; });
+      }
+      if (isPlayerMode()) {
+        if (msg.soundSettings && typeof msg.soundSettings === 'object') {
+          state.soundSettings = {
+            enabled: msg.soundSettings.enabled !== false,
+            volume: typeof msg.soundSettings.volume === 'number' ? Math.max(0, Math.min(100, Math.round(msg.soundSettings.volume))) : 45
+          };
+          applySoundSettings(state.soundSettings);
+        }
+        if (msg.type === 'SYNC_STATE' || msg.type === 'OPERATOR_PING') {
+          var changed = false;
+          if (msg.quiz && Array.isArray(msg.quiz.round2) && Array.isArray(msg.quiz.round3)) {
+            state.quiz = { round2: sortRound2(msg.quiz.round2), round3: msg.quiz.round3 }; changed = true;
+          }
+          if (msg.presentation) { state.presentation = clampPresentation(msg.presentation); changed = true; }
+          if (changed) {
+            maybePlaySyncedSound(state.presentation);
+            hydrateQuizMedia(state.quiz.round3).then(function () { checkPlayerConfetti(); render(); });
+          }
+        }
+      } else {
+        if (msg.type === 'PLAYER_HELLO' || msg.type === 'PLAYER_PING') {
+          var was = state.playerConnected; state.lastHeartbeat = Date.now(); state.playerConnected = true;
+          if (!was) updateConnectionBadge();
+          if (msg.type === 'PLAYER_HELLO') broadcastFullState();
+        } else if (msg.type === 'PLAYER_BYE') {
+          state.playerConnected = false; state.lastHeartbeat = 0; updateConnectionBadge();
+        } else if (msg.type === 'REQUEST_STATE') {
+          state.lastHeartbeat = Date.now(); state.playerConnected = true; updateConnectionBadge(); broadcastFullState();
+        }
+      }
+    }
+    if (bc) bc.onmessage = function (ev) { handleIncomingSync(ev.data); };
+    window.addEventListener('storage', function (ev) {
+      if (ev.key === STORAGE_MSG_KEY && ev.newValue) {
+        try { handleIncomingSync(JSON.parse(ev.newValue)); } catch (e) {}
+      } else if (isPlayerMode() && ev.key === STORAGE_SOUND_KEY) {
+        state.soundSettings = loadSoundSettings();
+        applySoundSettings(state.soundSettings);
+      } else if (isPlayerMode() && (ev.key === STORAGE_PRES_KEY || ev.key === STORAGE_DATA_KEY)) {
+        state.quiz = loadStoredQuiz();
+        state.presentation = clampPresentation(loadStoredPresentation());
+        maybePlaySyncedSound(state.presentation);
+        hydrateQuizMedia(state.quiz.round3).then(function () { checkPlayerConfetti(); render(); });
+      }
+    });
+    function checkPlayerConfetti() {
+      if (!isPlayerMode()) return;
+      var p = state.presentation, prev = state.lastRevealCheck;
+      if (p.activeRound === 'round2' && prev.round === 'round2' && prev.r2Idx === p.round2Index && p.round2RevealedIndices.length > prev.r2Len) {
+        triggerConfetti('soft');
+      } else if (p.activeRound === 'round3' && prev.round === 'round3' && prev.r3Idx === p.round3Index && p.round3RevealStep > prev.r3Step) {
+        triggerConfetti(p.round3RevealStep === 2 ? 'celebration' : 'soft');
+      }
+      state.lastRevealCheck = {
+        round: p.activeRound, r2Idx: p.round2Index, r2Len: p.round2RevealedIndices.length,
+        r3Idx: p.round3Index, r3Step: p.round3RevealStep
+      };
+    }
+
+    // Inline SVGs & Backdrop
+    function backdropHtml(scoped) {
+      return (
+        '<div aria-hidden="true" class="' + (scoped ? 'backdrop-scoped' : 'backdrop') + '">' +
+          '<div class="sun-glow"></div><div class="sky-glow"></div>' +
+          '<svg class="svg-rainbow" viewBox="0 0 400 220" fill="none">' +
+            '<path d="M20 200 A180 180 0 0 1 380 200" stroke="#FB7185" stroke-width="14" stroke-linecap="round"/>' +
+            '<path d="M36 200 A164 164 0 0 1 364 200" stroke="#FB923C" stroke-width="14" stroke-linecap="round"/>' +
+            '<path d="M52 200 A148 148 0 0 1 348 200" stroke="#FACC15" stroke-width="14" stroke-linecap="round"/>' +
+            '<path d="M68 200 A132 132 0 0 1 332 200" stroke="#4ADE80" stroke-width="14" stroke-linecap="round"/>' +
+            '<path d="M84 200 A116 116 0 0 1 316 200" stroke="#38BDF8" stroke-width="14" stroke-linecap="round"/>' +
+          '</svg>' +
+          '<svg class="svg-cloud-1" viewBox="0 0 180 90" fill="currentColor"><path d="M38 78h104a24 24 0 0 0 4-47.6A32 32 0 0 0 85 16a34 34 0 0 0-32 22.8A22 22 0 0 0 38 78Z"/></svg>' +
+          '<svg class="svg-cloud-2" viewBox="0 0 180 90" fill="currentColor"><path d="M38 78h104a24 24 0 0 0 4-47.6A32 32 0 0 0 85 16a34 34 0 0 0-32 22.8A22 22 0 0 0 38 78Z"/></svg>' +
+          '<svg class="svg-star-1" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 6.2L21 9l-5 4.4L17.4 20 12 16.6 6.6 20 8 13.4 3 9l6.4-.8L12 2z"/></svg>' +
+          '<svg class="svg-star-2" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 6.2L21 9l-5 4.4L17.4 20 12 16.6 6.6 20 8 13.4 3 9l6.4-.8L12 2z"/></svg>' +
+          '<svg class="svg-dove" viewBox="0 0 64 64" fill="currentColor"><path d="M52 16c-6 0-11 4-14 9-5-8-14-14-24-14 2 8 7 14 14 18-7 1-14 0-20-4 3 10 12 17 23 18-3 4-7 7-12 9 9 2 18-1 25-8 6-6 9-14 10-22 3-1 6-3 8-6-3 0-7 0-10 0Z"/></svg>' +
+          '<svg class="svg-scroll" viewBox="0 0 64 64" fill="currentColor"><path d="M14 12a8 8 0 0 0-8 8v28a6 6 0 0 0 6 6h36a8 8 0 0 0 8-8V18a6 6 0 0 0-6-6H14Zm4 10h24v4H18v-4Zm0 10h24v4H18v-4Zm0 10h16v4H18v-4Z"/></svg>' +
+          '<svg class="svg-ark" viewBox="0 0 120 70" fill="currentColor"><path d="M10 38h100l-14 24H24L10 38Zm18-14h64v10H28V24Zm14-12h36v10H42V12Z"/></svg>' +
+          '<svg class="svg-hills" viewBox="0 0 1440 140" preserveAspectRatio="none" fill="currentColor"><path d="M0 96 C260 28, 480 130, 760 74 C1040 18, 1240 112, 1440 60 L1440 140 L0 140 Z"/></svg>' +
+        '</div>'
+      );
+    }
+    var SVG_BOOK = '<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>';
+
+    // Player Stage Renderer (shared by #player and scaled preview)
+    function renderStageHtml(isPreview) {
+      var p = state.presentation, inner = '';
+      if (p.activeRound === 'idle') {
+        var unlockHint = (!isPreview && !state.audioUnlocked)
+          ? '<p id="sound-unlock-hint" class="idle-sound-hint">🔊 Bấm vào màn hình một lần để bật âm thanh</p>'
+          : '';
+        inner = '<div class="stage-idle anim-pop"><div class="idle-book-box">' + SVG_BOOK + '</div><div class="idle-subtitle">Ban Thiếu Niên Tin Lành</div><h1 class="idle-title">ĐỐ VUI KINH THÁNH</h1>' + unlockHint + '</div>';
+      } else if (p.activeRound === 'round1') {
+        inner = '<div class="stage-r1 anim-pop"><div class="cartoon-card stage-r1-card"><div class="idle-book-box" style="margin:0 auto 24px;width:96px;height:96px;border-radius:24px;">' + SVG_BOOK + '</div><h1 style="font-size:56px;font-weight:800;color:#0369a1;">VÒNG 1: KHỞI ĐỘNG</h1><p style="margin-top:20px;font-family:var(--font-display);font-size:44px;font-weight:800;color:#0f172a;">Đố về mục lục Kinh Thánh</p></div></div>';
+      } else if (p.activeRound === 'round2') {
+        var r2List = state.quiz.round2;
+        var idx2 = Math.max(0, Math.min(r2List.length - 1, p.round2Index));
+        var item = r2List[idx2];
+        if (!item) {
+          inner = '<div class="stage-idle"><h2 style="font-size:36px;">Chưa có dữ liệu Vòng 2</h2></div>';
+        } else {
+          var pal = ORB_PALETTES[idx2 % ORB_PALETTES.length];
+          var revealed = p.round2RevealedIndices.filter(function (i) { return i >= 0 && i < item.answers.length; }).sort(function (a, b) { return a - b; });
+          var total = item.answers.length;
+          var isDense = total > 3 || revealed.length > 3;
+          var isVeryDense = revealed.length >= 7 || (total >= 7 && revealed.length > 4);
+          var hasRev = revealed.length > 0;
+          var orbClass = hasRev ? (isVeryDense ? 'orb-sm' : 'orb-md') : 'orb-lg';
+          var titleSize = hasRev ? (isVeryDense ? '34px' : '46px') : '58px';
+          var ansHtml = '';
+          if (hasRev) {
+            var wrapClass = 'r2-answers-wrap ' + (isDense ? 'two-col' : 'single-col') + (isVeryDense ? ' very-dense' : '');
+            var fontSize = isVeryDense ? '20px' : (isDense ? '25px' : '34px');
+            ansHtml = '<div class="' + wrapClass + '">' + revealed.map(function (ansIdx, orderIdx) {
+              return '<div class="cartoon-card anim-slide r2-stage-ans-card' + (isVeryDense ? ' very-dense' : '') + '"><span class="r2-stage-badge">' + (orderIdx + 1) + '</span><p class="r2-stage-ans-text" style="font-size:' + fontSize + ';">' + esc(item.answers[ansIdx]) + '</p></div>';
+            }).join('') + '</div>';
+          }
+          inner =
+            '<div class="stage-r2 anim-pop' + (isVeryDense ? ' very-dense' : '') + '">' +
+              '<div class="r2-stage-head ' + (hasRev ? '' : 'centered') + '">' +
+                '<div class="orb ' + orbClass + '" style="background:' + pal.bg + ';color:' + pal.color + ';"><span class="orb-val">' + item.number + '</span></div>' +
+                '<div style="text-align:' + (hasRev ? 'left' : 'center') + ';">' +
+                  '<div style="font-size:18px;font-weight:900;text-transform:uppercase;color:#0369a1;margin-bottom:4px;">Vòng 2 · Con Số Bí Ẩn</div>' +
+                  '<h1 style="font-size:' + titleSize + ';font-weight:800;line-height:1.15;color:#0f172a;">Con số này trong Kinh Thánh là gì?</h1>' +
+                '</div>' +
+              '</div>' + ansHtml +
+            '</div>';
+        }
+      } else if (p.activeRound === 'round3') {
+        var r3List = state.quiz.round3;
+        var idx3 = Math.max(0, Math.min(r3List.length - 1, p.round3Index));
+        var q = r3List[idx3];
+        if (!q) {
+          inner = '<div class="stage-idle"><h2 style="font-size:36px;">Chưa có dữ liệu Vòng 3</h2></div>';
+        } else {
+          var showEvent = p.round3RevealStep >= 1;
+          var showTestament = p.round3RevealStep >= 2;
+          var isOld = q.testament === 'Cựu Ước';
+          var hasHint = Boolean(q.hint && q.hint.trim());
+          var imgH = showEvent ? '410px' : (hasHint ? '430px' : '490px');
+          var resolvedSrc = resolveImgSrc(q.image);
+          var imgPlaceholder = '<div style="width:520px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;background:#fffbeb;"><div style="font-size:64px;margin-bottom:10px;">🖼️</div><p style="font-family:var(--font-display);font-size:26px;font-weight:800;color:#334155;">Chưa có hình – vào chế độ chỉnh sửa để tải hình lên</p></div>';
+          var imgHtml = resolvedSrc
+            ? '<img src="' + esc(resolvedSrc) + '" alt="Hình minh họa câu ' + (idx3 + 1) + '" onerror="this.style.display=\'none\';this.nextElementSibling.classList.remove(\'hidden\');" />' + imgPlaceholder.replace('<div ', '<div class="hidden" ')
+            : imgPlaceholder;
+          var answerCardHtml = showEvent
+            ? '<div class="cartoon-card anim-flip r3-answer-card">' +
+                (showTestament ? '<div class="anim-pop testament-badge ' + (isOld ? 'old' : 'new') + '">' + (isOld ? '📜 CỰU ƯỚC' : '✝️ TÂN ƯỚC') + '</div>' : '') +
+                '<h2 style="font-size:46px;font-weight:800;line-height:1.18;color:#0f172a;">' + esc(q.answer) + '</h2>' +
+                (q.reference ? '<p class="r3-ref-pill">Kinh Thánh: ' + esc(q.reference) + '</p>' : '') +
+              '</div>'
+            : '';
+          inner =
+            '<div class="stage-r3 anim-pop">' +
+              '<div class="r3-stage-top"><span class="cartoon-card r3-counter-pill">Câu ' + (idx3 + 1) + '/' + r3List.length + '</span><span style="font-family:var(--font-display);font-size:26px;font-weight:800;color:#075985;">Nhìn Hình Đoán Sự Kiện</span></div>' +
+              '<div class="r3-stage-center">' +
+                '<div class="r3-stage-grid' + (showEvent ? ' split' : '') + '">' +
+                  '<div style="display:flex;justify-content:center;"><div class="cartoon-card r3-img-frame"><div class="r3-img-inner" style="height:' + imgH + ';">' + imgHtml + '</div></div></div>' +
+                  answerCardHtml +
+                '</div>' +
+                (hasHint ? '<div class="cartoon-card r3-hint-banner">💡 ' + esc(q.hint) + '</div>' : '') +
+              '</div>' +
+            '</div>';
+        }
+      }
+      return '<div class="stage-root">' + backdropHtml(isPreview) + '<div class="stage-content">' + inner + '</div></div>';
+    }
+
+    // Operator UI Renderers
+    function renderHeaderHtml() {
+      var inIframe = false;
+      try { inIframe = window.self !== window.top; } catch (e) { inIframe = true; }
+      return (
+        '<header class="op-header">' +
+          (inIframe ? '<div class="iframe-banner"><span>Lưu ý: Đang mở trong khung xem trước — để 2 cửa sổ đồng bộ, hãy mở app trong tab riêng.</span><a href="' + esc(location.href) + '" target="_blank" rel="noopener noreferrer">↗️ Mở app trong tab mới</a></div>' : '') +
+          '<div class="op-header-inner">' +
+            '<div class="header-group">' +
+              '<button type="button" class="brand-btn" data-action="go-home">ĐỐ VUI KINH THÁNH</button>' +
+              '<span id="conn-badge" role="status" class="conn-pill ' + (state.playerConnected ? 'online' : 'offline') + '">' + (state.playerConnected ? '🟢 Đã kết nối màn hình người chơi' : '🔴 Chưa kết nối') + '</span>' +
+            '</div>' +
+            '<div class="header-group">' +
+              '<button type="button" class="cartoon-btn open-player-btn" data-action="open-player">📺 Mở màn hình người chơi</button>' +
+              '<span class="tv-hint">Kéo sang TV/máy chiếu rồi bấm F11 hoặc bấm vào màn hình để toàn màn hình</span>' +
+              '<div class="gear-wrap">' +
+                '<button type="button" class="cartoon-btn gear-btn" data-action="toggle-settings" aria-label="Mở menu cài đặt" aria-expanded="' + String(state.settingsOpen) + '">⚙️</button>' +
+                (state.settingsOpen
+                  ? '<div class="cartoon-card anim-pop gear-menu">' +
+                      '<button type="button" class="gear-item' + (state.view === 'menu' ? ' active' : '') + '" data-action="nav" data-view="menu">🏠 Về trang chủ</button>' +
+                      '<button type="button" class="gear-item' + (state.view === 'editor' ? ' active' : '') + '" data-action="nav" data-view="editor">✏️ Chỉnh sửa câu hỏi</button>' +
+                      '<div class="gear-divider"></div>' +
+                      '<button type="button" class="gear-item gear-sound-row" role="switch" aria-checked="' + String(state.soundSettings.enabled) + '" data-action="toggle-sound">' +
+                        '<span>🔊 Âm thanh: ' + (state.soundSettings.enabled ? 'Bật' : 'Tắt') + '</span>' +
+                        '<span class="sound-switch ' + (state.soundSettings.enabled ? 'on' : 'off') + '"><span class="sound-knob"></span></span>' +
+                      '</button>' +
+                      '<div class="gear-vol-wrap">' +
+                        '<div class="gear-vol-head"><label for="sound-volume-slider">Âm lượng</label><span id="sound-vol-label" class="gear-vol-val">' + state.soundSettings.volume + '%</span></div>' +
+                        '<input id="sound-volume-slider" type="range" min="0" max="100" step="1" value="' + state.soundSettings.volume + '" class="gear-vol-slider" />' +
+                      '</div>' +
+                      '<div class="gear-divider"></div>' +
+                      '<button type="button" class="gear-item" data-action="export-json">⬇️ Xuất file JSON</button>' +
+                      '<button type="button" class="gear-item" data-action="trigger-import">⬆️ Nhập file JSON</button>' +
+                      '<div class="gear-divider"></div>' +
+                      '<button type="button" class="gear-item" data-action="download-offline-html">💾 Tải bản HTML offline (kèm hình)</button>' +
+                    '</div>'
+                  : '') +
+                '<input type="file" id="global-import-input" accept="application/json,.json" class="hidden" aria-label="Chọn tệp JSON để nhập" />' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</header>'
+      );
+    }
+
+    function renderMiniPreviewHtml() {
+      return (
+        '<aside aria-label="Xem trước màn hình người chơi" class="cartoon-card preview-card">' +
+          '<div class="preview-head"><span>📺 Xem trước màn hình TV</span><span id="preview-status" class="preview-status">' + (state.playerConnected ? '🟢 Đang chiếu' : '⚪ Chế độ chờ') + '</span></div>' +
+          '<div class="preview-box" id="mini-preview-box"><div class="preview-scale-stage" id="mini-preview-stage">' + renderStageHtml(true) + '</div></div>' +
+        '</aside>'
+      );
+    }
+
+    function renderHomeHtml() {
+      var isR1 = state.presentation.activeRound === 'round1';
+      return (
+        '<main class="op-main home-wrap"><div class="grid-12"><div class="col-8" style="display:flex;flex-direction:column;gap:18px;">' +
+          '<div><h1 class="home-title">Màn Hình Điều Hành</h1><p class="home-sub">Chọn vòng chơi để bắt đầu trình chiếu lên màn hình người chơi</p></div>' +
+          '<button type="button" class="cartoon-btn r1-banner' + (isR1 ? ' active' : '') + '" data-action="nav" data-view="round1">' +
+            '<div class="r1-banner-left"><div class="r1-icon-box">📖</div><div><div style="font-family:var(--font-display);font-size:22px;font-weight:800;">Vòng 1: Khởi động</div><p style="font-size:15px;font-weight:700;color:#475569;">Đố về mục lục Kinh Thánh – quản trò tự hỏi</p></div></div>' +
+            '<span class="r1-badge">' + (isR1 ? '✓ Đang chiếu' : 'Chiếu lên TV') + '</span>' +
+          '</button>' +
+          '<div class="menu-cards-3">' +
+            '<button type="button" class="cartoon-btn big-menu-card blue" data-action="nav" data-view="round2"><div class="big-card-icon">#</div><div><div class="big-card-title">Vòng 2: Con số bí ẩn</div><p class="big-card-sub">' + state.quiz.round2.length + ' con số</p></div></button>' +
+            '<button type="button" class="cartoon-btn big-menu-card green" data-action="nav" data-view="round3"><div class="big-card-icon">🖼️</div><div><div class="big-card-title">Vòng 3: Nhìn hình đoán sự kiện</div><p class="big-card-sub">' + state.quiz.round3.length + ' câu hỏi</p></div></button>' +
+            '<button type="button" class="cartoon-btn big-menu-card amber" data-action="nav" data-view="editor"><div class="big-card-icon">✏️</div><div><div class="big-card-title">Chỉnh sửa câu hỏi</div><p class="big-card-sub">Thêm hình &amp; đáp án</p></div></button>' +
+          '</div>' +
+          '<p class="shortcut-tip">Phím tắt: ← / → chuyển số hoặc câu · Space hiện bước tiếp theo · Esc về trang chủ</p>' +
+        '</div><div class="col-4">' + renderMiniPreviewHtml() + '</div></div></main>'
+      );
+    }
+
+    function renderOperatorRound2Html() {
+      var list = state.quiz.round2;
+      if (!list.length) return '<main class="op-main"><div class="cartoon-card r2-panel" style="text-align:center;padding:36px;"><h2>Chưa có số nào trong Vòng 2. Vào menu ⚙️ → Chỉnh sửa câu hỏi để thêm.</h2></div></main>';
+      var idx = Math.max(0, Math.min(list.length - 1, state.presentation.round2Index));
+      var item = list[idx], pal = ORB_PALETTES[idx % ORB_PALETTES.length];
+      var revealed = state.presentation.round2RevealedIndices, total = item.answers.length;
+      var allRev = total > 0 && item.answers.every(function (_, i) { return revealed.indexOf(i) !== -1; });
+      var sidebarBtns = list.map(function (it, i) {
+        return '<button type="button" class="r2-num-btn' + (i === idx ? ' active' : '') + '" data-action="r2-select" data-index="' + i + '" aria-label="Chuyển sang số ' + it.number + '">' + it.number + '</button>';
+      }).join('');
+      var rowsHtml = total === 0
+        ? '<p style="padding:28px;text-align:center;font-weight:700;color:#64748b;">Số này chưa có đáp án nào.</p>'
+        : item.answers.map(function (ans, i) {
+            var shown = revealed.indexOf(i) !== -1;
+            return '<button type="button" class="r2-ans-row' + (shown ? ' shown' : '') + '" data-action="r2-toggle-ans" data-index="' + i + '" aria-pressed="' + String(shown) + '"><div style="display:flex;align-items:center;gap:12px;"><span class="r2-ans-idx">' + (shown ? '✓' : (i + 1)) + '</span><span class="r2-ans-text">' + esc(ans) + '</span></div><span class="r2-ans-tag">' + (shown ? '✓ Đang chiếu' : 'Chiếu') + '</span></button>';
+          }).join('');
+      return (
+        '<main class="op-main"><div class="grid-12">' +
+          '<aside class="cartoon-card r2-sidebar col-2" aria-label="Danh sách các số Vòng 2"><div class="r2-sidebar-title">Chọn nhanh số</div><div class="r2-num-grid">' + sidebarBtns + '</div></aside>' +
+          '<section class="r2-center col-6">' +
+            '<div class="cartoon-card r2-panel">' +
+              '<div class="r2-panel-head"><div style="display:flex;align-items:center;gap:12px;"><span class="r2-badge-num" style="background:' + pal.bg + ';color:' + pal.color + ';">' + item.number + '</span><div><h1 style="font-size:24px;font-weight:800;">Slide Số ' + item.number + '</h1><p style="font-size:13px;font-weight:700;color:#475569;">Bấm vào từng dòng để chiếu hoặc ẩn trên màn hình TV</p></div></div><span class="count-pill">Đã chiếu ' + revealed.length + '/' + total + '</span></div>' +
+              '<div class="r2-ans-list">' + rowsHtml + '</div>' +
+            '</div>' +
+            '<div class="r2-actions-3">' +
+              '<button type="button" class="cartoon-btn op-action-btn" data-action="r2-select" data-index="' + (idx - 1) + '"' + (idx === 0 ? ' disabled' : '') + '>◀ Số trước</button>' +
+              '<button type="button" class="cartoon-btn op-action-btn ' + (allRev ? 'warn' : 'primary') + '" data-action="r2-toggle-all"' + (total === 0 ? ' disabled' : '') + '>' + (allRev ? '🙈 Ẩn tất cả' : '👀 Hiện tất cả đáp án') + '</button>' +
+              '<button type="button" class="cartoon-btn op-action-btn" data-action="r2-select" data-index="' + (idx + 1) + '"' + (idx >= list.length - 1 ? ' disabled' : '') + '>Số sau ▶</button>' +
+            '</div>' +
+          '</section>' +
+          '<div class="col-4">' + renderMiniPreviewHtml() + '</div>' +
+        '</div></main>'
+      );
+    }
+
+    function renderOperatorRound3Html() {
+      var list = state.quiz.round3;
+      if (!list.length) return '<main class="op-main"><div class="cartoon-card r2-panel" style="text-align:center;padding:36px;"><h2>Chưa có câu hỏi nào trong Vòng 3. Vào menu ⚙️ → Chỉnh sửa câu hỏi để thêm.</h2></div></main>';
+      var idx = Math.max(0, Math.min(list.length - 1, state.presentation.round3Index));
+      var q = list[idx], step = state.presentation.round3RevealStep, isOld = q.testament === 'Cựu Ước';
+      var resolvedSrc = resolveImgSrc(q.image);
+      var jumpBtns = list.map(function (_, i) {
+        return '<button type="button" class="r3-jump-btn' + (i === idx ? ' active' : '') + '" data-action="r3-select" data-index="' + i + '" aria-label="Chuyển đến câu ' + (i + 1) + '">' + (i + 1) + '</button>';
+      }).join('');
+      var thumbHtml = resolvedSrc
+        ? '<img src="' + esc(resolvedSrc) + '" alt="Thu nhỏ câu ' + (idx + 1) + '" onerror="this.style.display=\'none\';this.nextElementSibling.classList.remove(\'hidden\');" /><div class="hidden" style="padding:16px;text-align:center;font-size:14px;font-weight:700;color:#64748b;">🖼️ Chưa tìm thấy hình offline</div>'
+        : '<div style="padding:16px;text-align:center;font-size:14px;font-weight:700;color:#64748b;">🖼️ Chưa có hình</div>';
+      return (
+        '<main class="op-main"><div class="grid-12">' +
+          '<section class="r2-center col-8">' +
+            '<div class="cartoon-card r2-panel" style="padding:20px;">' +
+              '<div class="r2-panel-head" style="flex-wrap:wrap;"><div style="display:flex;align-items:center;gap:12px;"><span style="border-radius:14px;border:2.5px solid #1e293b;background:#fcd34d;padding:4px 14px;font-family:var(--font-display);font-size:20px;font-weight:800;">Câu ' + (idx + 1) + '/' + list.length + '</span><h1 style="font-size:24px;font-weight:800;">Vòng 3: Nhìn Hình Đoán Sự Kiện</h1></div><div class="r3-jump-wrap" aria-label="Chọn nhanh câu hỏi">' + jumpBtns + '</div></div>' +
+              '<div class="r3-op-grid"><div class="r3-thumb-box">' + thumbHtml + '</div><div>' +
+                '<div class="cheat-box"><div class="cheat-label">Đáp án dành cho Quản trò (chỉ bạn thấy trước)</div><div class="cheat-answer">' + esc(q.answer) + '</div><div class="cheat-meta">' +
+                  (q.reference ? '<span style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:4px 10px;color:#075985;">📖 ' + esc(q.reference) + '</span>' : '') +
+                  '<span style="border-radius:8px;padding:4px 10px;border:1px solid ' + (isOld ? '#fbbf24;background:#fde68a;color:#451a03' : '#0284c7;background:#0284c7;color:#fff') + ';">' + (isOld ? '📜 Cựu Ước' : '✝️ Tân Ước') + '</span>' +
+                '</div></div>' +
+                '<div class="hint-preview-box"><div style="font-size:11px;font-weight:900;text-transform:uppercase;color:#64748b;margin-bottom:4px;">Gợi ý chữ (hiện trên TV)</div><p style="font-size:14.5px;font-weight:700;color:#1e293b;">' + (q.hint ? esc(q.hint) : 'Không có gợi ý chữ') + '</p></div>' +
+              '</div></div>' +
+            '</div>' +
+            '<div class="r3-controls-bar">' +
+              '<div class="btn-row"><button type="button" class="cartoon-btn op-action-btn" data-action="r3-select" data-index="' + (idx - 1) + '"' + (idx === 0 ? ' disabled' : '') + '>◀ Câu trước</button><button type="button" class="cartoon-btn op-action-btn" data-action="r3-select" data-index="' + (idx + 1) + '"' + (idx >= list.length - 1 ? ' disabled' : '') + '>Câu sau ▶</button></div>' +
+              '<div class="btn-row">' +
+                '<button type="button" class="cartoon-btn op-action-btn ' + (step >= 1 ? '' : 'primary') + '" data-action="r3-step" data-step="1"' + (step >= 1 ? ' disabled style="background:#a7f3d0;color:#064e3b;opacity:0.85;"' : '') + '>' + (step >= 1 ? '✓ Đã hiện sự kiện' : '1. Hiện sự kiện') + '</button>' +
+                '<button type="button" class="cartoon-btn op-action-btn ' + (step >= 2 ? '' : 'sky') + '" data-action="r3-step" data-step="2"' + (step >= 2 ? ' disabled style="background:#fde68a;color:#451a03;opacity:0.85;"' : '') + '>' + (step >= 2 ? '✓ Đã hiện Cựu/Tân Ước' : '✨ 2. Hiện Cựu Ước/Tân Ước') + '</button>' +
+                (step > 0 ? '<button type="button" class="cartoon-btn op-action-btn warn" data-action="r3-step" data-step="0">🙈 Ẩn đáp án</button>' : '') +
+              '</div>' +
+            '</div>' +
+          '</section>' +
+          '<div class="col-4">' + renderMiniPreviewHtml() + '</div>' +
+        '</div></main>'
+      );
+    }
+
+    function renderEditorHtml() {
+      var r2 = state.quiz.round2, r3 = state.quiz.round3;
+      var toastHtml = state.toast ? '<div role="status" class="toast-box ' + state.toast.type + '">' + esc(state.toast.text) + '</div>' : '';
+      var bodyHtml = '';
+      if (state.editorTab === 'round2') {
+        var r2Cards = r2.map(function (item) {
+          var draft = state.r2Drafts[item.id] !== undefined ? state.r2Drafts[item.id] : String(item.number);
+          var dirty = draft !== String(item.number);
+          var ansInputs = item.answers.length === 0
+            ? '<p style="font-size:14px;font-weight:700;font-style:italic;color:#64748b;">Chưa có đáp án nào cho số này.</p>'
+            : item.answers.map(function (ans, aIdx) {
+                return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span style="width:24px;text-align:center;font-size:12px;font-weight:900;color:#64748b;">' + (aIdx + 1) + '.</span><input type="text" class="field-input" data-ed="r2-ans" data-id="' + esc(item.id) + '" data-aidx="' + aIdx + '" value="' + esc(ans) + '" placeholder="Nhập nội dung đáp án Kinh Thánh..." /><button type="button" class="small-btn" style="border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;" data-action="ed-r2-move" data-id="' + esc(item.id) + '" data-from="' + aIdx + '" data-to="' + (aIdx - 1) + '"' + (aIdx === 0 ? ' disabled' : '') + ' aria-label="Di chuyển lên">▲</button><button type="button" class="small-btn" style="border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;" data-action="ed-r2-move" data-id="' + esc(item.id) + '" data-from="' + aIdx + '" data-to="' + (aIdx + 1) + '"' + (aIdx === item.answers.length - 1 ? ' disabled' : '') + ' aria-label="Di chuyển xuống">▼</button><button type="button" class="small-btn" style="border:1.5px solid #fecdd3;background:#fff1f2;color:#be123c;cursor:pointer;" data-action="ed-r2-del-ans" data-id="' + esc(item.id) + '" data-aidx="' + aIdx + '" aria-label="Xóa đáp án">🗑️</button></div>';
+              }).join('');
+          return '<div class="editor-item-card"><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;"><div style="display:flex;align-items:center;gap:8px;"><label style="font-size:14px;font-weight:800;">Số:</label><input type="number" min="0" step="1" class="field-input" style="width:96px;font-size:18px;font-weight:800;" data-ed="r2-num-draft" data-id="' + esc(item.id) + '" value="' + esc(draft) + '" /><button type="button" id="save-num-' + esc(item.id) + '" class="small-btn' + (dirty ? '' : ' hidden') + '" style="border:none;background:#0284c7;color:#fff;cursor:pointer;" data-action="ed-r2-save-num" data-id="' + esc(item.id) + '">Lưu số</button></div><div class="btn-row"><button type="button" class="small-btn" style="border:1.5px solid #cbd5e1;background:#ecfdf5;color:#065f46;cursor:pointer;" data-action="ed-r2-add-ans" data-id="' + esc(item.id) + '">➕ Thêm đáp án</button><button type="button" class="small-btn" style="border:1.5px solid #fecdd3;background:#fff1f2;color:#be123c;cursor:pointer;" data-action="ed-r2-del-item" data-id="' + esc(item.id) + '" data-num="' + item.number + '">🗑️ Xóa số</button></div></div>' + ansInputs + '</div>';
+        }).join('');
+        bodyHtml = '<form id="add-r2-form" style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;border-radius:16px;border:2px solid #cbd5e1;background:#f0f9ff;padding:16px;margin-bottom:18px;"><div><label for="new-r2-input" style="display:block;font-size:13.5px;font-weight:800;margin-bottom:4px;">Thêm con số mới (tự sắp xếp tăng dần)</label><input id="new-r2-input" type="number" min="0" step="1" class="field-input" style="width:180px;" placeholder="Ví dụ: 24" /></div><button type="submit" class="cartoon-btn small-btn" style="background:#0284c7;color:#fff;">➕ Thêm số</button>' + (state.newR2Error ? '<p style="width:100%;font-size:13.5px;font-weight:800;color:#e11d48;">' + esc(state.newR2Error) + '</p>' : '') + '</form>' + r2Cards;
+      } else {
+        var r3Cards = r3.map(function (q, idx) {
+          var src = resolveImgSrc(q.image);
+          var imgPreview = src ? '<img src="' + esc(src) + '" alt="Xem trước câu ' + (idx + 1) + '" style="width:100%;height:100%;object-fit:contain;" />' : '<span style="font-size:12.5px;font-weight:700;color:#64748b;">🖼️ Chưa có hình</span>';
+          var isOld = q.testament === 'Cựu Ước';
+          return '<div class="editor-item-card"><div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;"><span style="font-family:var(--font-display);font-size:20px;font-weight:800;color:#0369a1;">Câu ' + (idx + 1) + '</span><div class="btn-row"><button type="button" class="small-btn" style="border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;" data-action="ed-r3-move" data-from="' + idx + '" data-to="' + (idx - 1) + '"' + (idx === 0 ? ' disabled' : '') + '>▲</button><button type="button" class="small-btn" style="border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;" data-action="ed-r3-move" data-from="' + idx + '" data-to="' + (idx + 1) + '"' + (idx === r3.length - 1 ? ' disabled' : '') + '>▼</button><button type="button" class="small-btn" style="border:1.5px solid #fecdd3;background:#fff1f2;color:#be123c;cursor:pointer;" data-action="ed-r3-del" data-id="' + esc(q.id) + '" data-idx="' + idx + '">🗑️ Xóa câu</button></div></div><div class="grid-12" style="gap:16px;"><div class="col-4"><div style="aspect-ratio:16/10;border-radius:14px;border:2px dashed #cbd5e1;background:#f8fafc;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:8px;">' + imgPreview + '</div><div class="btn-row"><label class="small-btn" style="flex:1;justify-content:center;border:1.5px solid #0284c7;background:#f0f9ff;color:#075985;cursor:pointer;">🖼️ ' + (q.image ? 'Thay hình' : 'Tải hình lên') + '<input type="file" accept="image/*" class="hidden" data-ed="r3-img-upload" data-id="' + esc(q.id) + '" /></label>' + (q.image ? '<button type="button" class="small-btn" style="border:1.5px solid #fecdd3;background:#fff1f2;color:#be123c;cursor:pointer;" data-action="ed-r3-clear-img" data-id="' + esc(q.id) + '">Xóa hình</button>' : '') + '</div></div><div class="col-8" style="display:flex;flex-direction:column;gap:10px;"><div><label style="display:block;font-size:12px;font-weight:800;margin-bottom:4px;">Đáp án sự kiện</label><input type="text" class="field-input" data-ed="r3-field" data-id="' + esc(q.id) + '" data-field="answer" value="' + esc(q.answer) + '" placeholder="Ví dụ: Giô-na bị cá lớn nuốt" /></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><div><label style="display:block;font-size:12px;font-weight:800;margin-bottom:4px;">Tham chiếu sách Kinh Thánh</label><input type="text" class="field-input" data-ed="r3-field" data-id="' + esc(q.id) + '" data-field="reference" value="' + esc(q.reference) + '" placeholder="Ví dụ: Giô-na 1–2" /></div><div><span style="display:block;font-size:12px;font-weight:800;margin-bottom:4px;">Thuộc phần Kinh Thánh</span><div style="display:flex;gap:8px;"><button type="button" class="small-btn" style="flex:1;justify-content:center;cursor:pointer;border:2px solid ' + (isOld ? '#1e293b;background:#fcd34d;color:#451a03' : '#e2e8f0;background:#f8fafc;color:#475569') + ';" data-action="ed-r3-testament" data-id="' + esc(q.id) + '" data-val="Cựu Ước">📜 Cựu Ước</button><button type="button" class="small-btn" style="flex:1;justify-content:center;cursor:pointer;border:2px solid ' + (!isOld ? '#1e293b;background:#0ea5e9;color:#fff' : '#e2e8f0;background:#f8fafc;color:#475569') + ';" data-action="ed-r3-testament" data-id="' + esc(q.id) + '" data-val="Tân Ước">✝️ Tân Ước</button></div></div></div><div><label style="display:block;font-size:12px;font-weight:800;margin-bottom:4px;">Gợi ý chữ (tùy chọn)</label><textarea rows="2" class="field-textarea" data-ed="r3-field" data-id="' + esc(q.id) + '" data-field="hint" placeholder="Nhập gợi ý chữ hiển thị dưới hình...">' + esc(q.hint) + '</textarea></div></div></div></div>';
+        }).join('');
+        bodyHtml = '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;"><p style="font-size:13.5px;font-weight:700;color:#475569;">Hình ảnh tải lên được nén tối đa 1280px và lưu trong trình duyệt (IndexedDB).</p><button type="button" class="cartoon-btn small-btn" style="background:#10b981;color:#fff;" data-action="ed-r3-add">➕ Thêm câu hỏi mới</button></div>' + r3Cards;
+      }
+      return (
+        '<main class="op-main"><div class="cartoon-card editor-card">' +
+          '<div class="editor-head"><div><h1 style="font-size:30px;font-weight:800;">Chỉnh sửa câu hỏi</h1><p style="font-size:13.5px;font-weight:700;color:#475569;">Mọi thay đổi được lưu tự động trên trình duyệt này.</p></div><div class="btn-row"><button type="button" class="cartoon-btn small-btn" style="background:#0ea5e9;color:#fff;" data-action="export-json">⬇️ Xuất file JSON</button><button type="button" class="cartoon-btn small-btn" style="background:#10b981;color:#fff;" data-action="trigger-import">⬆️ Nhập file JSON</button><button type="button" class="cartoon-btn small-btn" style="background:#ffe4e6;color:#9f1239;" data-action="ed-reset">🔄 Khôi phục mặc định</button></div></div>' +
+          toastHtml +
+          '<div class="tabs-bar" role="tablist"><button type="button" role="tab" aria-selected="' + String(state.editorTab === 'round2') + '" class="tab-btn' + (state.editorTab === 'round2' ? ' active amber' : '') + '" data-action="ed-tab" data-tab="round2">Vòng 2: Con Số Bí Ẩn (' + r2.length + ' số)</button><button type="button" role="tab" aria-selected="' + String(state.editorTab === 'round3') + '" class="tab-btn' + (state.editorTab === 'round3' ? ' active green' : '') + '" data-action="ed-tab" data-tab="round3">Vòng 3: Nhìn Hình Đoán Sự Kiện (' + r3.length + ' câu)</button></div>' +
+          bodyHtml +
+        '</div></main>'
+      );
+    }
+
+    function renderModalHtml() {
+      if (!state.confirm) return '';
+      return '<div class="modal-overlay" role="dialog" aria-modal="true"><div class="cartoon-card anim-pop modal-box"><h3 style="font-size:22px;font-weight:800;margin-bottom:8px;">' + esc(state.confirm.title) + '</h3><p style="font-size:15px;font-weight:700;color:#475569;margin-bottom:20px;">' + esc(state.confirm.message) + '</p><div style="display:flex;justify-content:flex-end;gap:10px;"><button type="button" class="cartoon-btn small-btn" style="background:#fff;color:#0f172a;" data-action="modal-cancel">Hủy</button><button type="button" class="cartoon-btn small-btn" style="background:#f43f5e;color:#fff;" data-action="modal-ok">' + esc(state.confirm.label) + '</button></div></div></div>';
+    }
+
+    var resizeObserver = null;
+    function updatePreviewScale() {
+      var box = document.getElementById('mini-preview-box'), stage = document.getElementById('mini-preview-stage');
+      if (!box || !stage) return;
+      if (box.clientWidth > 0) stage.style.transform = 'scale(' + (box.clientWidth / 1280) + ')';
+      if (resizeObserver) { resizeObserver.disconnect(); resizeObserver.observe(box); }
+    }
+    function updateConnectionBadge() {
+      var badge = document.getElementById('conn-badge');
+      if (badge) {
+        badge.className = 'conn-pill ' + (state.playerConnected ? 'online' : 'offline');
+        badge.textContent = state.playerConnected ? '🟢 Đã kết nối màn hình người chơi' : '🔴 Chưa kết nối';
+      }
+      var ps = document.getElementById('preview-status');
+      if (ps) ps.textContent = state.playerConnected ? '🟢 Đang chiếu' : '⚪ Chế độ chờ';
+    }
+    function render() {
+      var app = document.getElementById('app');
+      if (!app) return;
+      if (isPlayerMode()) {
+        app.innerHTML = '<div id="player-viewport" class="player-viewport' + (state.cursorHidden ? ' cursor-hidden' : '') + '">' + renderStageHtml(false) + '</div>';
+        return;
+      }
+      var body = state.view === 'round2' ? renderOperatorRound2Html()
+        : state.view === 'round3' ? renderOperatorRound3Html()
+        : state.view === 'editor' ? renderEditorHtml()
+        : renderHomeHtml();
+      app.innerHTML = backdropHtml(false) + renderHeaderHtml() + body + renderModalHtml();
+      updatePreviewScale();
+    }
+
+    function showToast(type, text) {
+      state.toast = { type: type, text: text }; render();
+      setTimeout(function () { if (state.toast && state.toast.text === text) { state.toast = null; render(); } }, 3500);
+    }
+    function navigateOperator(view) {
+      var prevRound = state.presentation.activeRound;
+      var soundToPlay = '';
+      state.view = view; state.settingsOpen = false;
+      if (view === 'menu') {
+        state.presentation.activeRound = 'idle';
+        if (prevRound !== 'idle') soundToPlay = 'goIdle';
+      } else if (view === 'round1') {
+        state.presentation.activeRound = 'round1';
+      } else if (view === 'round2') {
+        state.presentation.activeRound = 'round2';
+        state.presentation.round2RevealedIndices = [];
+        soundToPlay = 'selectNumber';
+      } else if (view === 'round3') {
+        state.presentation.activeRound = 'round3';
+        state.presentation.round3RevealStep = 0;
+        soundToPlay = 'newImage';
+      }
+      broadcastFullState(soundToPlay); render();
+    }
+    function exportAllDataAsPortableJson() {
+      var r3Resolved = state.quiz.round3.map(function (q) {
+        return { id: q.id, image: resolveImgSrc(q.image), hint: q.hint, answer: q.answer, reference: q.reference, testament: q.testament };
+      });
+      var blob = new Blob([JSON.stringify({ version: 1, round2: state.quiz.round2, round3: r3Resolved }, null, 2)], { type: 'application/json;charset=utf-8' });
+      var url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = 'do-vui-kinh-thanh-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast('success', 'Đã xuất tệp sao lưu JSON.');
+    }
+    function imageUrlToDataUrl(url) {
+      return new Promise(function (resolve) {
+        if (!url || url.indexOf('data:') === 0) { resolve(url || ''); return; }
+        var img = new Image(); img.crossOrigin = 'anonymous';
+        img.onload = function () {
+          try {
+            var c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+            c.getContext('2d').drawImage(img, 0, 0);
+            resolve(c.toDataURL('image/jpeg', 0.85));
+          } catch (e) { resolve(url); }
+        };
+        img.onerror = function () { resolve(url); };
+        img.src = url;
+      });
+    }
+    function downloadSelfContainedHtmlWithImages() {
+      Promise.all(state.quiz.round3.map(function (q) {
+        return imageUrlToDataUrl(resolveImgSrc(q.image)).then(function (d) {
+          return { id: q.id, image: d, hint: q.hint, answer: q.answer, reference: q.reference, testament: q.testament };
+        });
+      })).then(function (embeddedRound3) {
+        var docClone = document.documentElement.cloneNode(true);
+        var appDiv = docClone.querySelector('#app'); if (appDiv) appDiv.innerHTML = '';
+        var scripts = docClone.querySelectorAll('script'), lastScript = scripts[scripts.length - 1];
+        if (lastScript) {
+          var r2Lit = JSON.stringify(state.quiz.round2).replace(/</g, '\\u003c');
+          var r3Lit = JSON.stringify(embeddedRound3).replace(/</g, '\\u003c');
+          lastScript.textContent = lastScript.textContent.replace(/var DEFAULT_ROUND2 = [\s\S]*?var DEFAULT_ROUND3 = [\s\S]*?;\n/, function () {
+            return 'var DEFAULT_ROUND2 = ' + r2Lit + ';\n    var DEFAULT_ROUND3 = ' + r3Lit + ';\n';
+          });
+        }
+        var blob = new Blob(['<!doctype html>\n' + docClone.outerHTML], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = 'do-vui-kinh-thanh-offline.html';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+        showToast('success', 'Đã tải file HTML offline tự chứa toàn bộ dữ liệu và hình ảnh!');
+      });
+    }
+    function handleImportJsonFile(file) {
+      if (!file) return;
+      file.text().then(function (txt) {
+        var res = validateBackup(JSON.parse(txt));
+        if (res.error || !res.data) { showToast('error', res.error || 'Tệp JSON không hợp lệ.'); return; }
+        return Promise.all(res.data.round3.map(function (q) {
+          if (q.image && q.image.indexOf('data:') === 0) {
+            var key = q.id + '-' + Date.now();
+            return saveImageToIdb(key, q.image).then(function () { q.image = 'idb://' + key; });
+          }
+          return Promise.resolve();
+        })).then(function () {
+          state.quiz = { round2: res.data.round2, round3: res.data.round3 };
+          state.presentation = clampPresentation(state.presentation);
+          saveStoredQuiz(state.quiz); broadcastFullState();
+          showToast('success', 'Đã nhập dữ liệu từ tệp JSON thành công!');
+        });
+      }).catch(function () { showToast('error', 'Không thể đọc tệp JSON. Vui lòng kiểm tra lại tệp.'); });
+    }
+
+    // Event Delegation
+    document.addEventListener('click', function (e) {
+      if (isPlayerMode()) {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        }
+        return;
+      }
+      if (state.settingsOpen && !e.target.closest('.gear-wrap')) { state.settingsOpen = false; render(); return; }
+      var btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      var action = btn.getAttribute('data-action');
+      if (action === 'go-home') navigateOperator('menu');
+      else if (action === 'nav') navigateOperator(btn.getAttribute('data-view'));
+      else if (action === 'open-player') window.open(location.href.split('#')[0] + '#player', 'DoVuiKinhThanhPlayer', 'width=1280,height=720');
+      else if (action === 'toggle-settings') { state.settingsOpen = !state.settingsOpen; render(); }
+      else if (action === 'toggle-sound') {
+        state.soundSettings.enabled = !state.soundSettings.enabled;
+        saveSoundSettings(state.soundSettings); applySoundSettings(state.soundSettings);
+        broadcastFullState(); render();
+      }
+      else if (action === 'export-json') { state.settingsOpen = false; exportAllDataAsPortableJson(); }
+      else if (action === 'trigger-import') { state.settingsOpen = false; render(); var inp = document.getElementById('global-import-input'); if (inp) inp.click(); }
+      else if (action === 'download-offline-html') { state.settingsOpen = false; render(); downloadSelfContainedHtmlWithImages(); }
+      else if (action === 'r2-select') {
+        var r2Idx = Number(btn.getAttribute('data-index'));
+        if (r2Idx >= 0 && r2Idx < state.quiz.round2.length) {
+          var changed2 = r2Idx !== state.presentation.round2Index;
+          state.presentation.round2Index = r2Idx; state.presentation.round2RevealedIndices = [];
+          broadcastFullState(changed2 ? 'selectNumber' : ''); render();
+        }
+      } else if (action === 'r2-toggle-ans') {
+        var aIdx = Number(btn.getAttribute('data-index')), rev = state.presentation.round2RevealedIndices;
+        var wasShown = rev.indexOf(aIdx) !== -1;
+        state.presentation.round2RevealedIndices = wasShown
+          ? rev.filter(function (i) { return i !== aIdx; })
+          : rev.concat([aIdx]).sort(function (a, b) { return a - b; });
+        broadcastFullState(wasShown ? 'hideAnswer' : 'revealAnswer'); render();
+      } else if (action === 'r2-toggle-all') {
+        var curItem = state.quiz.round2[state.presentation.round2Index];
+        if (curItem && curItem.answers.length > 0) {
+          var allShown = curItem.answers.every(function (_, i) { return state.presentation.round2RevealedIndices.indexOf(i) !== -1; });
+          state.presentation.round2RevealedIndices = allShown ? [] : curItem.answers.map(function (_, i) { return i; });
+          broadcastFullState(allShown ? 'hideAnswer' : 'revealAnswer'); render();
+        }
+      } else if (action === 'r3-select') {
+        var r3Idx = Number(btn.getAttribute('data-index'));
+        if (r3Idx >= 0 && r3Idx < state.quiz.round3.length) {
+          var changed3 = r3Idx !== state.presentation.round3Index;
+          state.presentation.round3Index = r3Idx; state.presentation.round3RevealStep = 0;
+          broadcastFullState(changed3 ? 'newImage' : ''); render();
+        }
+      } else if (action === 'r3-step') {
+        var nextStep = Number(btn.getAttribute('data-step')), prevStep = state.presentation.round3RevealStep;
+        state.presentation.round3RevealStep = nextStep;
+        var stepSnd = nextStep === 0 && prevStep > 0 ? 'hideAnswer' : (nextStep === 1 && prevStep < 1 ? 'revealEvent' : (nextStep === 2 && prevStep < 2 ? 'revealTestament' : ''));
+        broadcastFullState(stepSnd); render();
+      } else if (action === 'ed-tab') { state.editorTab = btn.getAttribute('data-tab'); render(); }
+      else if (action === 'ed-r2-save-num') {
+        var idSave = btn.getAttribute('data-id'), rawDraft = (state.r2Drafts[idSave] || '').trim(), parsedNum = Number(rawDraft);
+        if (!rawDraft || !Number.isInteger(parsedNum) || parsedNum < 0) { state.newR2Error = 'Số không hợp lệ.'; render(); return; }
+        if (state.quiz.round2.some(function (it) { return it.number === parsedNum && it.id !== idSave; })) { state.newR2Error = 'Số ' + parsedNum + ' đã tồn tại.'; render(); return; }
+        state.quiz.round2 = sortRound2(state.quiz.round2.map(function (it) { return it.id === idSave ? { id: it.id, number: parsedNum, answers: it.answers } : it; }));
+        delete state.r2Drafts[idSave]; state.newR2Error = ''; saveStoredQuiz(state.quiz); broadcastFullState(); render();
+      } else if (action === 'ed-r2-add-ans') {
+        var idAdd = btn.getAttribute('data-id');
+        state.quiz.round2 = state.quiz.round2.map(function (it) { return it.id === idAdd ? { id: it.id, number: it.number, answers: it.answers.concat(['']) } : it; });
+        saveStoredQuiz(state.quiz); broadcastFullState(); render();
+      } else if (action === 'ed-r2-move') {
+        var idMv = btn.getAttribute('data-id'), from = Number(btn.getAttribute('data-from')), to = Number(btn.getAttribute('data-to'));
+        state.quiz.round2 = state.quiz.round2.map(function (it) { return it.id === idMv ? { id: it.id, number: it.number, answers: reorderArray(it.answers, from, to) } : it; });
+        saveStoredQuiz(state.quiz); broadcastFullState(); render();
+      } else if (action === 'ed-r2-del-ans') {
+        var idDA = btn.getAttribute('data-id'), idxDA = Number(btn.getAttribute('data-aidx'));
+        state.confirm = { title: 'Xóa dòng đáp án?', message: 'Bạn có chắc chắn muốn xóa dòng đáp án này không?', label: 'Xóa đáp án', onConfirm: function () {
+          state.quiz.round2 = state.quiz.round2.map(function (it) { return it.id === idDA ? { id: it.id, number: it.number, answers: it.answers.filter(function (_, i) { return i !== idxDA; }) } : it; });
+          saveStoredQuiz(state.quiz); broadcastFullState();
+        }}; render();
+      } else if (action === 'ed-r2-del-item') {
+        var idDI = btn.getAttribute('data-id'), numDI = btn.getAttribute('data-num');
+        state.confirm = { title: 'Xóa số ' + numDI + '?', message: 'Tất cả đáp án của số ' + numDI + ' sẽ bị xóa vĩnh viễn.', label: 'Xóa số này', onConfirm: function () {
+          state.quiz.round2 = state.quiz.round2.filter(function (it) { return it.id !== idDI; });
+          state.presentation = clampPresentation(state.presentation); saveStoredQuiz(state.quiz); broadcastFullState(); showToast('success', 'Đã xóa số ' + numDI + '.');
+        }}; render();
+      } else if (action === 'ed-r3-add') {
+        state.quiz.round3.push({ id: 'r3-' + Date.now(), image: '', hint: '', answer: 'Sự kiện Kinh Thánh mới', reference: '', testament: 'Cựu Ước' });
+        saveStoredQuiz(state.quiz); broadcastFullState(); showToast('success', 'Đã thêm câu hỏi mới ở cuối danh sách.');
+      } else if (action === 'ed-r3-move') {
+        state.quiz.round3 = reorderArray(state.quiz.round3, Number(btn.getAttribute('data-from')), Number(btn.getAttribute('data-to')));
+        saveStoredQuiz(state.quiz); broadcastFullState(); render();
+      } else if (action === 'ed-r3-del') {
+        var id3 = btn.getAttribute('data-id'), idx3Del = Number(btn.getAttribute('data-idx'));
+        state.confirm = { title: 'Xóa Câu ' + (idx3Del + 1) + '?', message: 'Câu hỏi hình ảnh và đáp án này sẽ bị xóa khỏi Vòng 3.', label: 'Xóa câu hỏi', onConfirm: function () {
+          state.quiz.round3 = state.quiz.round3.filter(function (q) { return q.id !== id3; });
+          state.presentation = clampPresentation(state.presentation); saveStoredQuiz(state.quiz); broadcastFullState(); showToast('success', 'Đã xóa câu ' + (idx3Del + 1) + '.');
+        }}; render();
+      } else if (action === 'ed-r3-clear-img') {
+        var idClr = btn.getAttribute('data-id');
+        state.quiz.round3 = state.quiz.round3.map(function (q) { if (q.id === idClr) q.image = ''; return q; });
+        saveStoredQuiz(state.quiz); broadcastFullState(); render();
+      } else if (action === 'ed-r3-testament') {
+        var idT = btn.getAttribute('data-id'), valT = btn.getAttribute('data-val');
+        state.quiz.round3 = state.quiz.round3.map(function (q) { if (q.id === idT) q.testament = valT; return q; });
+        saveStoredQuiz(state.quiz); broadcastFullState(); render();
+      } else if (action === 'ed-reset') {
+        state.confirm = { title: 'Khôi phục dữ liệu mặc định?', message: 'Mọi chỉnh sửa ở Vòng 2 và Vòng 3 sẽ được đưa về bộ câu hỏi mặc định ban đầu.', label: 'Khôi phục mặc định', onConfirm: function () {
+          state.quiz = { round2: clone(DEFAULT_ROUND2), round3: clone(DEFAULT_ROUND3) };
+          state.presentation = clampPresentation(state.presentation); state.r2Drafts = {}; state.newR2Error = '';
+          saveStoredQuiz(state.quiz); broadcastFullState(); showToast('success', 'Đã khôi phục toàn bộ dữ liệu mặc định.');
+        }}; render();
+      } else if (action === 'modal-cancel') { state.confirm = null; render(); }
+      else if (action === 'modal-ok') { var fn = state.confirm && state.confirm.onConfirm; state.confirm = null; if (fn) fn(); render(); }
+    });
+
+    document.addEventListener('submit', function (e) {
+      if (e.target && e.target.id === 'add-r2-form') {
+        e.preventDefault();
+        var inp = document.getElementById('new-r2-input'), raw = inp ? inp.value.trim() : '', n = Number(raw);
+        if (!raw || !Number.isInteger(n) || n < 0) { state.newR2Error = 'Vui lòng nhập một số nguyên không âm hợp lệ.'; render(); return; }
+        if (state.quiz.round2.some(function (it) { return it.number === n; })) { state.newR2Error = 'Số ' + n + ' đã tồn tại trong danh sách.'; render(); return; }
+        state.quiz.round2 = sortRound2(state.quiz.round2.concat([{ id: 'r2-' + Date.now(), number: n, answers: [''] }]));
+        state.newR2Error = ''; saveStoredQuiz(state.quiz); broadcastFullState(); showToast('success', 'Đã thêm số ' + n + '.');
+      }
+    });
+
+    document.addEventListener('input', function (e) {
+      var el = e.target; if (!el || !el.getAttribute) return;
+      if (el.id === 'sound-volume-slider') {
+        state.soundSettings.volume = Math.max(0, Math.min(100, Math.round(Number(el.value) || 0)));
+        var lbl = document.getElementById('sound-vol-label');
+        if (lbl) lbl.textContent = state.soundSettings.volume + '%';
+        saveSoundSettings(state.soundSettings); applySoundSettings(state.soundSettings);
+        broadcastFullState();
+        return;
+      }
+      var ed = el.getAttribute('data-ed'); if (!ed) return;
+      var id = el.getAttribute('data-id');
+      if (ed === 'r2-num-draft') {
+        state.r2Drafts[id] = el.value;
+        var item = state.quiz.round2.find(function (it) { return it.id === id; }), sb = document.getElementById('save-num-' + id);
+        if (sb && item) { if (el.value !== String(item.number)) sb.classList.remove('hidden'); else sb.classList.add('hidden'); }
+      } else if (ed === 'r2-ans') {
+        var aIdx = Number(el.getAttribute('data-aidx'));
+        state.quiz.round2 = state.quiz.round2.map(function (it) { if (it.id === id) it.answers[aIdx] = el.value; return it; });
+        saveStoredQuiz(state.quiz); broadcastFullState();
+      } else if (ed === 'r3-field') {
+        var field = el.getAttribute('data-field');
+        state.quiz.round3 = state.quiz.round3.map(function (q) { if (q.id === id) q[field] = el.value; return q; });
+        saveStoredQuiz(state.quiz); broadcastFullState();
+      }
+    });
+
+    document.addEventListener('change', function (e) {
+      var el = e.target; if (!el) return;
+      if (el.id === 'global-import-input') {
+        var f = el.files && el.files[0]; el.value = ''; if (f) handleImportJsonFile(f);
+      } else if (el.getAttribute && el.getAttribute('data-ed') === 'r3-img-upload') {
+        var qId = el.getAttribute('data-id'), file = el.files && el.files[0]; el.value = ''; if (!file) return;
+        resizeImageToDataUrl(file, 1280, 0.82).then(function (dataUrl) {
+          var key = qId + '-' + Date.now();
+          return saveImageToIdb(key, dataUrl).then(function () {
+            state.quiz.round3 = state.quiz.round3.map(function (q) { if (q.id === qId) q.image = 'idb://' + key; return q; });
+            saveStoredQuiz(state.quiz); broadcastFullState(); showToast('success', 'Đã tải lên, nén và lưu hình ảnh trong trình duyệt.');
+          });
+        }).catch(function (err) { showToast('error', err && err.message ? err.message : 'Lỗi khi tải hình ảnh.'); });
+      }
+    });
+
+    window.addEventListener('keydown', function (e) {
+      if (isPlayerMode() || state.confirm) return;
+      var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.key === 'Escape') {
+        if (state.settingsOpen) { state.settingsOpen = false; render(); return; }
+        if (state.view !== 'menu' || state.presentation.activeRound !== 'idle') { e.preventDefault(); navigateOperator('menu'); }
+        return;
+      }
+      if (state.view === 'round2') {
+        if (e.key === 'ArrowLeft' && state.presentation.round2Index > 0) {
+          e.preventDefault(); state.presentation.round2Index--; state.presentation.round2RevealedIndices = []; broadcastFullState('selectNumber'); render();
+        } else if (e.key === 'ArrowRight' && state.presentation.round2Index < state.quiz.round2.length - 1) {
+          e.preventDefault(); state.presentation.round2Index++; state.presentation.round2RevealedIndices = []; broadcastFullState('selectNumber'); render();
+        } else if (e.code === 'Space') {
+          e.preventDefault();
+          var cur2 = state.quiz.round2[state.presentation.round2Index];
+          if (cur2) {
+            for (var i = 0; i < cur2.answers.length; i++) {
+              if (state.presentation.round2RevealedIndices.indexOf(i) === -1) {
+                state.presentation.round2RevealedIndices = state.presentation.round2RevealedIndices.concat([i]).sort(function (a, b) { return a - b; });
+                broadcastFullState('revealAnswer'); render(); break;
+              }
+            }
+          }
+        }
+      } else if (state.view === 'round3') {
+        if (e.key === 'ArrowLeft' && state.presentation.round3Index > 0) {
+          e.preventDefault(); state.presentation.round3Index--; state.presentation.round3RevealStep = 0; broadcastFullState('newImage'); render();
+        } else if (e.key === 'ArrowRight' && state.presentation.round3Index < state.quiz.round3.length - 1) {
+          e.preventDefault(); state.presentation.round3Index++; state.presentation.round3RevealStep = 0; broadcastFullState('newImage'); render();
+        } else if (e.code === 'Space' && state.presentation.round3RevealStep < 2) {
+          e.preventDefault(); state.presentation.round3RevealStep++;
+          broadcastFullState(state.presentation.round3RevealStep === 1 ? 'revealEvent' : 'revealTestament'); render();
+        }
+      }
+    });
+
+    var cursorTimer = null;
+    function setupPlayerLifecycle() {
+      sendHeartbeat('PLAYER_HELLO'); postSync({ type: 'REQUEST_STATE' });
+      setInterval(function () { sendHeartbeat('PLAYER_PING'); }, 2000);
+      setInterval(function () {
+        try {
+          state.soundSettings = loadSoundSettings();
+          applySoundSettings(state.soundSettings);
+          var raw = localStorage.getItem(STORAGE_PRES_KEY);
+          if (raw && raw !== state.lastSyncedPresJson) {
+            state.lastSyncedPresJson = raw; state.quiz = loadStoredQuiz();
+            state.presentation = clampPresentation(JSON.parse(raw));
+            maybePlaySyncedSound(state.presentation);
+            hydrateQuizMedia(state.quiz.round3).then(function () { checkPlayerConfetti(); render(); });
+          }
+        } catch (e) {}
+      }, 350);
+      window.addEventListener('beforeunload', function () { sendHeartbeat('PLAYER_BYE'); });
+      var wakeCursor = function () {
+        if (state.cursorHidden) { state.cursorHidden = false; var vp = document.getElementById('player-viewport'); if (vp) vp.classList.remove('cursor-hidden'); }
+        clearTimeout(cursorTimer);
+        cursorTimer = setTimeout(function () { state.cursorHidden = true; var vp = document.getElementById('player-viewport'); if (vp) vp.classList.add('cursor-hidden'); }, 2000);
+      };
+      var unlockAudio = function () {
+        if (Sound.unlock() && !state.audioUnlocked) {
+          state.audioUnlocked = true;
+          var hintEl = document.getElementById('sound-unlock-hint');
+          if (hintEl && hintEl.parentNode) hintEl.parentNode.removeChild(hintEl);
+        }
+      };
+      window.addEventListener('pointerdown', unlockAudio);
+      window.addEventListener('touchstart', unlockAudio, { passive: true });
+      window.addEventListener('keydown', unlockAudio);
+      window.addEventListener('mousemove', wakeCursor); wakeCursor();
+    }
+
+    function setupOperatorLifecycle() {
+      if (typeof ResizeObserver !== 'undefined') {
+        resizeObserver = new ResizeObserver(function () {
+          var box = document.getElementById('mini-preview-box'), stage = document.getElementById('mini-preview-stage');
+          if (box && stage && box.clientWidth > 0) stage.style.transform = 'scale(' + (box.clientWidth / 1280) + ')';
+        });
+      }
+      setInterval(function () {
+        var now = Date.now();
+        try { var hb = Number(localStorage.getItem(STORAGE_HEARTBEAT_KEY) || '0'); if (hb > state.lastHeartbeat) state.lastHeartbeat = hb; } catch (e) {}
+        var isOnline = now - state.lastHeartbeat < 5500;
+        if (isOnline !== state.playerConnected) { state.playerConnected = isOnline; updateConnectionBadge(); }
+      }, 1000);
+      setInterval(function () {
+        if (state.playerConnected) {
+          postSync({ type: 'OPERATOR_PING', presentation: state.presentation, quiz: state.quiz, images: imageCache, soundSettings: state.soundSettings });
+        }
+      }, 4000);
+    }
+
+    function boot() {
+      hydrateQuizMedia(state.quiz.round3).then(function () {
+        if (isPlayerMode()) {
+          state.lastSoundId = (state.presentation.lastSound && state.presentation.lastSound.id) || '';
+          state.lastRevealCheck = {
+            round: state.presentation.activeRound, r2Idx: state.presentation.round2Index,
+            r2Len: state.presentation.round2RevealedIndices.length, r3Idx: state.presentation.round3Index, r3Step: state.presentation.round3RevealStep
+          };
+          setupPlayerLifecycle();
+        } else {
+          setupOperatorLifecycle(); broadcastFullState();
+        }
+        render();
+      });
+    }
+
+    window.addEventListener('hashchange', function () { location.reload(); });
+    boot();
+  })();
+  </script>
+</body>
+</html>
