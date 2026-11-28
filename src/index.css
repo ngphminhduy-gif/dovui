@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Baloo 2", "Nunito", system-ui, sans-serif;
+  --font-sans: "Nunito", system-ui, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    color: #1e293b;
+    background-color: #f0f9ff;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes orb-bob {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(1.2deg);
+  }
+}
+
+@keyframes slide-up-fade {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pop-zoom {
+  0% {
+    opacity: 0;
+    transform: scale(0.76);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes card-flip-in {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) rotateX(-16deg) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0deg) scale(1);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 5s ease-in-out infinite;
+}
+
+.animate-orb-bob {
+  animation: orb-bob 3.6s ease-in-out infinite;
+}
+
+.animate-slide-up-fade {
+  animation: slide-up-fade 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-pop-zoom {
+  animation: pop-zoom 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-card-flip-in {
+  animation: card-flip-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cartoon-card {
+  border: 3px solid #1e293b;
+  box-shadow: 0 6px 0 #1e293b;
+}
+
+.cartoon-btn {
+  border: 3px solid #1e293b;
+  box-shadow: 0 5px 0 #1e293b;
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.14s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.14s ease;
+}
+
+.cartoon-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 #1e293b;
+}
+
+.cartoon-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #1e293b;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-orb-bob,
+  .animate-slide-up-fade,
+  .animate-pop-zoom,
+  .animate-card-flip-in {
+    animation: none !important;
+  }
+
+  .cartoon-btn {
+    transition: none !important;
+  }
+}

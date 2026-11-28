@@ -1,0 +1,6 @@
+{
+  "name": "Đố Vui Kinh Thánh",
+  "description": "Ứng dụng trình chiếu đố vui Kinh Thánh vui nhộn cho Ban Thiếu Niên Tin Lành",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
